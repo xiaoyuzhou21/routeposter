@@ -122,8 +122,8 @@
         </div>
         <div class="poster-foot">SYNTHETIC TRACK · JS PREVIEW</div>
         <div class="poster-cards">
-          <div class="card"><div class="v"><span id="statDistance">–</span> <small>km</small></div><div class="k">距离</div></div>
-          <div class="card"><div class="v"><span id="statAscent">–</span> <small>m</small></div><div class="k">累计爬升</div></div>
+          <div class="card"><div class="v"><span id="statDistance">–</span> <small id="statDistanceUnit">km</small></div><div class="k">距离</div></div>
+          <div class="card"><div class="v"><span id="statAscent">–</span> <small id="statAscentUnit">m</small></div><div class="k">累计爬升</div></div>
           <div class="card"><div class="v"><span id="statTime">–</span></div><div class="k">预计用时</div></div>
         </div>
       </div>
@@ -137,6 +137,10 @@
           <button type="button" id="themeNight" aria-pressed="true">🌙 夜幕 night</button>
           <button type="button" id="themePaper" aria-pressed="false">📄 纸面 paper</button>
           <button type="button" id="themeDawn" aria-pressed="false">🌅 晨光 dawn</button>
+        </div>
+        <div class="seg" role="group" aria-label="显示单位" style="margin-top:10px">
+          <button type="button" id="unitsMetric" aria-pressed="true">公制 metric</button>
+          <button type="button" id="unitsImperial" aria-pressed="false">英制 imperial</button>
         </div>
         <div class="field">
           <label for="seedRange">轨迹种子 <output id="seedOut" for="seedRange">7</output></label>
@@ -178,6 +182,13 @@
           <div class="cmd-row">
             <code id="cmdDawn">routeposter track.gpx --theme dawn</code>
             <button type="button" class="copy" data-copy="cmdDawn">复制</button>
+          </div>
+        </div>
+        <div class="cmd">
+          <div class="cmd-label">5 · 英制单位渲染（mi / ft）</div>
+          <div class="cmd-row">
+            <code id="cmdUnits">routeposter track.gpx --units imperial</code>
+            <button type="button" class="copy" data-copy="cmdUnits">复制</button>
           </div>
         </div>
         <p class="hint">把 <b>track.gpx</b> 换成你自己的 GPX 文件路径即可；命令为固定示例文本，不含任何用户输入拼接。</p>
@@ -227,8 +238,10 @@
   var themeNightBtn = document.getElementById("themeNight");
   var themePaperBtn = document.getElementById("themePaper");
   var themeDawnBtn = document.getElementById("themeDawn");
+  var unitsMetricBtn = document.getElementById("unitsMetric");
+  var unitsImperialBtn = document.getElementById("unitsImperial");
 
-  var state = { theme: "night", seed: 7, distanceKm: 42, track: null, animStart: 0, raf: 0 };
+  var state = { theme: "night", units: "metric", seed: 7, distanceKm: 42, track: null, animStart: 0, raf: 0 };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function mulberry32(a) {
@@ -367,7 +380,10 @@
     ctx.fillStyle = th.label;
     ctx.font = "600 " + Math.round(W * 0.026) + "px system-ui, sans-serif";
     ctx.fillText("海拔剖面", eLeft, eTop - H * 0.012);
-    var peakLabel = "最高 ≈ " + Math.round(600 + maxE * state.distanceKm * 22) + " m";
+    var peakM = 600 + maxE * state.distanceKm * 22;
+    var peakLabel = state.units === "imperial"
+      ? "最高 ≈ " + Math.round(peakM / 0.3048).toLocaleString("zh-CN") + " ft"
+      : "最高 ≈ " + Math.round(peakM) + " m";
     ctx.textAlign = "right";
     ctx.fillText(peakLabel, eRight, eTop - H * 0.012);
     ctx.textAlign = "left";
@@ -393,11 +409,17 @@
     document.getElementById("posterTitle").textContent = TITLES[state.seed % TITLES.length];
     document.getElementById("posterMeta").textContent =
       "合成轨迹 · 种子 " + state.seed + " · " + (state.theme === "night" ? "夜幕" : state.theme === "paper" ? "纸面" : "晨光") + "主题";
-    document.getElementById("statDistance").textContent = String(state.distanceKm);
-    document.getElementById("statAscent").textContent = st.ascent.toLocaleString("zh-CN");
+    var imperial = state.units === "imperial";
+    document.getElementById("statDistance").textContent = imperial
+      ? (state.distanceKm / 1.609344).toFixed(1) : String(state.distanceKm);
+    document.getElementById("statDistanceUnit").textContent = imperial ? "mi" : "km";
+    document.getElementById("statAscent").textContent = (imperial
+      ? Math.round(st.ascent / 0.3048) : st.ascent).toLocaleString("zh-CN");
+    document.getElementById("statAscentUnit").textContent = imperial ? "ft" : "m";
     document.getElementById("statTime").textContent = st.time;
     seedOut.textContent = String(state.seed);
-    distOut.textContent = state.distanceKm + " km";
+    distOut.textContent = imperial
+      ? (state.distanceKm / 1.609344).toFixed(1) + " mi" : state.distanceKm + " km";
     resize();
     if (animateIt) animate(); else draw(1);
   }
@@ -413,6 +435,14 @@
     refresh(true);
   }
 
+  function setUnits(name) {
+    state.units = name;
+    unitsMetricBtn.setAttribute("aria-pressed", name === "metric" ? "true" : "false");
+    unitsImperialBtn.setAttribute("aria-pressed", name === "imperial" ? "true" : "false");
+    refresh(false);
+  }
+  unitsMetricBtn.addEventListener("click", function () { setUnits("metric"); });
+  unitsImperialBtn.addEventListener("click", function () { setUnits("imperial"); });
   themeNightBtn.addEventListener("click", function () { setTheme("night"); });
   themePaperBtn.addEventListener("click", function () { setTheme("paper"); });
   themeDawnBtn.addEventListener("click", function () { setTheme("dawn"); });

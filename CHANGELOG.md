@@ -4,6 +4,18 @@ All notable changes to routeposter are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-28
+
+### Added
+
+- Imperial poster display units: `--units imperial` (CLI) / `units`
+  (MCP `route_poster`) prints distance in miles, pace per mile,
+  elevation gain and profile labels in feet, mile distance markers
+  and an imperial scale bar (round ft/mi lengths). Default stays
+  metric; manifest statistics are metric in both modes and the chosen
+  display system is reported as `render.units`. The offline demo
+  page gained a matching 公制/英制 toggle.
+
 ## [0.1.1] - 2026-12-28
 
 ### Added

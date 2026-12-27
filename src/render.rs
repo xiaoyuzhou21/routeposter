@@ -39,6 +39,64 @@ impl Theme {
     }
 }
 
+/// Display units for the poster. Internal statistics and the manifest
+/// stay metric (metres, s/km); this only changes what the poster
+/// prints: distance, pace, elevation, distance markers, scale bar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Units {
+    Metric,
+    Imperial,
+}
+
+pub const M_PER_MILE: f64 = 1609.344;
+pub const FT_PER_M: f64 = 1.0 / 0.3048;
+
+impl Units {
+    pub fn parse(s: &str) -> Result<Units> {
+        match s {
+            "metric" => Ok(Units::Metric),
+            "imperial" => Ok(Units::Imperial),
+            _ => Err(Error::new("--units must be 'metric' or 'imperial'")),
+        }
+    }
+    pub fn name(&self) -> &'static str {
+        match self {
+            Units::Metric => "metric",
+            Units::Imperial => "imperial",
+        }
+    }
+    /// Metres per distance-marker step unit (km or mile).
+    fn marker_unit_m(&self) -> f64 {
+        match self {
+            Units::Metric => 1000.0,
+            Units::Imperial => M_PER_MILE,
+        }
+    }
+    fn distance_label(&self) -> &'static str {
+        match self {
+            Units::Metric => "km",
+            Units::Imperial => "mi",
+        }
+    }
+    /// Distance in display units (km or miles).
+    fn distance(&self, metres: f64) -> f64 {
+        metres / self.marker_unit_m()
+    }
+    /// Elevation in display units (m or ft).
+    fn elevation(&self, metres: f64) -> f64 {
+        match self {
+            Units::Metric => metres,
+            Units::Imperial => metres * FT_PER_M,
+        }
+    }
+    fn elevation_label(&self) -> &'static str {
+        match self {
+            Units::Metric => "m",
+            Units::Imperial => "ft",
+        }
+    }
+}
+
 struct Palette {
     bg_top: &'static str,
     bg_bottom: &'static str,
@@ -289,6 +347,7 @@ pub fn render_svg(
     processed: &Processed,
     title: &str,
     theme: Theme,
+    units: Units,
     duration_s: f64,
     animated: bool,
 ) -> String {
@@ -417,24 +476,25 @@ pub fn render_svg(
         ));
     }
 
-    // Kilometre markers along the trimmed route.
-    let trimmed_km = processed.trimmed_distance_m / 1000.0;
-    let step_km = [1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0]
+    // Distance markers along the trimmed route, every kilometre
+    // (metric) or every mile (imperial), stepped up on long routes.
+    let trimmed_units = units.distance(processed.trimmed_distance_m);
+    let step = [1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0]
         .into_iter()
-        .find(|s| trimmed_km / s <= 20.0)
+        .find(|s| trimmed_units / s <= 20.0)
         .unwrap_or(200.0);
-    let mut mark_km = step_km;
-    while mark_km < trimmed_km {
-        let target = mark_km * 1000.0;
+    let mut mark = step;
+    while mark < trimmed_units {
+        let target = mark * units.marker_unit_m();
         if let Some(p) = point_at_distance(&processed.trimmed, target) {
             let (x, y) = to_px(p.0, p.1);
             svg.push_str(&format!(
                 "<circle cx=\"{}\" cy=\"{}\" r=\"15\" fill=\"{}\" fill-opacity=\"0.9\"/><text x=\"{}\" y=\"{}\" font-size=\"19\" font-weight=\"700\" text-anchor=\"middle\" fill=\"{}\">{}</text>",
                 f1(x), f1(y), pal.accent, f1(x), f1(y + 7.0), pal.bg_bottom,
-                if step_km.fract() == 0.0 { format!("{}", mark_km as i64) } else { format!("{mark_km:.0}") }
+                mark as i64
             ));
         }
-        mark_km += step_km;
+        mark += step;
     }
 
     // Pause markers (compressed on the animation timeline).
@@ -500,19 +560,51 @@ pub fn render_svg(
         "<g transform=\"translate(946 424)\"><path d=\"M0 -26 L11 14 L0 5 L-11 14 Z\" fill=\"{}\"/><text x=\"0\" y=\"44\" font-size=\"24\" font-weight=\"700\" text-anchor=\"middle\" fill=\"{}\">N</text></g>\n",
         pal.accent, pal.text
     ));
-    let nice = [
-        100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0, 50000.0,
-    ];
-    if let Some(bar_m) = nice.into_iter().find(|m| {
+    // Scale bar candidates as (metres, label), ascending, in the
+    // display unit system so the printed length is a round number
+    // in that system (never a converted approximation).
+    let nice: Vec<(f64, String)> = match units {
+        Units::Metric => [
+            100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0, 50000.0,
+        ]
+        .into_iter()
+        .map(|m| {
+            let label = if m >= 1000.0 {
+                format!("{} km", (m / 1000.0) as i64)
+            } else {
+                format!("{} m", m as i64)
+            };
+            (m, label)
+        })
+        .collect(),
+        Units::Imperial => [
+            (100.0, "100 ft"),
+            (200.0, "200 ft"),
+            (500.0, "500 ft"),
+            (1000.0, "1000 ft"),
+            (2000.0, "2000 ft"),
+        ]
+        .into_iter()
+        .map(|(ft, label)| (ft / FT_PER_M, label.to_string()))
+        .chain(
+            [
+                (0.5, "0.5 mi"),
+                (1.0, "1 mi"),
+                (2.0, "2 mi"),
+                (5.0, "5 mi"),
+                (10.0, "10 mi"),
+                (20.0, "20 mi"),
+            ]
+            .into_iter()
+            .map(|(mi, label)| (mi * M_PER_MILE, label.to_string())),
+        )
+        .collect(),
+    };
+    if let Some((bar_m, label)) = nice.into_iter().find(|(m, _)| {
         let px = m * view.scale;
         (90.0..=280.0).contains(&px)
     }) {
         let bar_px = bar_m * view.scale;
-        let label = if bar_m >= 1000.0 {
-            format!("{} km", (bar_m / 1000.0) as i64)
-        } else {
-            format!("{} m", bar_m as i64)
-        };
         svg.push_str(&format!(
             "<g stroke=\"{}\" stroke-width=\"4\"><line x1=\"116\" y1=\"1128\" x2=\"{}\" y2=\"1128\"/></g><text x=\"116\" y=\"1108\" font-size=\"22\" fill=\"{}\">{label}</text>\n",
             pal.muted,
@@ -523,28 +615,37 @@ pub fn render_svg(
 
     // Elevation profile.
     svg.push_str(&elevation_profile(
-        processed, &pal, duration_s, animated, draw_frac,
+        processed, &pal, units, duration_s, animated, draw_frac,
     ));
 
     // Data cards (full-track statistics).
-    let distance_value = if stats.distance_m >= 100_000.0 {
-        format!("{:.1}", stats.distance_m / 1000.0)
+    let distance_display = units.distance(stats.distance_m);
+    let distance_value = if distance_display >= 100.0 {
+        format!("{distance_display:.1}")
     } else {
-        format!("{:.2}", stats.distance_m / 1000.0)
+        format!("{distance_display:.2}")
     };
+    // Pace converts exactly: s/mile = s/km * km-per-mile.
+    let pace_display = stats.pace_s_per_km.map(|p| match units {
+        Units::Metric => p,
+        Units::Imperial => p * (M_PER_MILE / 1000.0),
+    });
     let cards: [(&str, String, &str); 4] = [
-        ("DISTANCE", distance_value, "km"),
+        ("DISTANCE", distance_value, units.distance_label()),
         (
             "PACE",
-            stats.pace_s_per_km.map_or("—".to_string(), fmt_pace),
-            "/km",
+            pace_display.map_or("—".to_string(), fmt_pace),
+            match units {
+                Units::Metric => "/km",
+                Units::Imperial => "/mi",
+            },
         ),
         (
             "ELEV GAIN",
-            stats
-                .elevation_gain_m
-                .map_or("—".to_string(), |g| format!("{}", g.round() as i64)),
-            "m",
+            stats.elevation_gain_m.map_or("—".to_string(), |g| {
+                format!("{}", units.elevation(g).round() as i64)
+            }),
+            units.elevation_label(),
         ),
         (
             // Unknown moving time is "--", never the total duration
@@ -622,6 +723,7 @@ fn elevation_at_distance(points: &[RenderPoint], target_m: f64) -> Option<f64> {
 fn elevation_profile(
     processed: &Processed,
     pal: &Palette,
+    units: Units,
     duration_s: f64,
     animated: bool,
     draw_frac: f64,
@@ -641,18 +743,22 @@ fn elevation_profile(
         f1(y0 + 46.0),
         pal.muted
     ));
-    // Kilometre badges count from the trimmed START, while the DISTANCE
+    // Distance badges count from the trimmed START, while the DISTANCE
     // card is the full track; state the shown (trimmed) length so the
     // last badge and the card reconcile instead of looking short.
     if processed.trimmed_distance_m > 0.0 {
-        let shown_km = processed.trimmed_distance_m / 1000.0;
-        let shown = if shown_km >= 100.0 {
-            format!("{shown_km:.1}")
+        let shown_units = units.distance(processed.trimmed_distance_m);
+        let shown = if shown_units >= 100.0 {
+            format!("{shown_units:.1}")
         } else {
-            format!("{shown_km:.2}")
+            format!("{shown_units:.2}")
+        };
+        let shown_label = match units {
+            Units::Metric => "KM SHOWN",
+            Units::Imperial => "MI SHOWN",
         };
         out.push_str(&format!(
-            "<text x=\"{}\" y=\"{}\" font-size=\"23\" letter-spacing=\"2\" text-anchor=\"end\" fill=\"{}\">{shown} KM SHOWN</text>",
+            "<text x=\"{}\" y=\"{}\" font-size=\"23\" letter-spacing=\"2\" text-anchor=\"end\" fill=\"{}\">{shown} {shown_label}</text>",
             f1(x1 - 36.0),
             f1(y0 + 46.0),
             pal.muted
@@ -716,9 +822,11 @@ fn elevation_profile(
     let (peak_x, peak_y) = xy(peak_i, max_e);
     let peak_label_x = peak_x.clamp(px0 + 44.0, px1 - 44.0);
     out.push_str(&format!(
-        "<text x=\"{}\" y=\"{}\" font-size=\"23\" font-weight=\"700\" text-anchor=\"middle\" fill=\"{}\" stroke=\"{}\" stroke-width=\"4\" paint-order=\"stroke\">{} m</text><text x=\"{}\" y=\"{}\" font-size=\"23\" text-anchor=\"end\" fill=\"{}\">{} m</text>",
-        f1(peak_label_x), f1(peak_y - 14.0), pal.muted, pal.bg_bottom, max_e.round() as i64,
-        f1(px1), f1(py1 + 34.0), pal.muted, min_e.round() as i64
+        "<text x=\"{}\" y=\"{}\" font-size=\"23\" font-weight=\"700\" text-anchor=\"middle\" fill=\"{}\" stroke=\"{}\" stroke-width=\"4\" paint-order=\"stroke\">{} {}</text><text x=\"{}\" y=\"{}\" font-size=\"23\" text-anchor=\"end\" fill=\"{}\">{} {}</text>",
+        f1(peak_label_x), f1(peak_y - 14.0), pal.muted, pal.bg_bottom,
+        units.elevation(max_e).round() as i64, units.elevation_label(),
+        f1(px1), f1(py1 + 34.0), pal.muted,
+        units.elevation(min_e).round() as i64, units.elevation_label()
     ));
     // Sync indicator following the animation samples.
     let ele_to_y = |e: f64| py1 - (py1 - py0) * (e - lo) / (hi - lo);

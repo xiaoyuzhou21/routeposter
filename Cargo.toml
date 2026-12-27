@@ -1,6 +1,6 @@
 [package]
 name = "routeposter"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 license = "MIT"
 description = "Offline GPX track to vertical animated SVG route poster (zero dependencies)"

@@ -525,6 +525,7 @@ fn invalid_args_leave_zero_residue() {
     let bad_runs: Vec<Vec<&str>> = vec![
         vec!["run.gpx", "--bogus"],
         vec!["run.gpx", "--theme", "neon"],
+        vec!["run.gpx", "--units", "yards"],
         vec!["run.gpx", "--trim-m", "-5"],
         vec!["run.gpx", "--trim-m", "abc"],
         vec!["run.gpx", "--duration", "0"],
@@ -604,7 +605,7 @@ fn mcp_smoke() {
             r#"{"jsonrpc":"2.0","id":2,"method":"ping"}"#.to_string(),
             r#"{"jsonrpc":"2.0","id":3,"method":"tools/list"}"#.to_string(),
             format!(
-                r#"{{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{{"name":"route_poster","arguments":{{"input_path":"{input_path_json}","output_path":"{output_path_json}","static_path":"{static_path_json}","theme":"paper"}}}}}}"#
+                r#"{{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{{"name":"route_poster","arguments":{{"input_path":"{input_path_json}","output_path":"{output_path_json}","static_path":"{static_path_json}","theme":"paper","units":"imperial"}}}}}}"#
             ),
             // Notification tool call: must not execute, must not reply.
             format!(
@@ -654,6 +655,14 @@ fn mcp_smoke() {
         .unwrap()
         .get("stats")
         .is_some());
+    assert_eq!(
+        call.get("structuredContent")
+            .unwrap()
+            .get("render")
+            .and_then(|r| r.get("units"))
+            .and_then(|u| u.as_str()),
+        Some("imperial")
+    );
     assert!(Path::new(&output_path).exists());
     assert!(Path::new(&static_path).exists());
     assert!(
@@ -948,4 +957,68 @@ fn dawn_theme_renders_and_reports_in_manifest() {
     );
     assert!(routeposter::render::Theme::parse("dawn").is_ok());
     assert!(routeposter::render::Theme::parse("neon").is_err());
+}
+
+#[test]
+fn imperial_units_convert_poster_but_manifest_stats_stay_metric() {
+    // equator(11): 10 x ~1111.95 m = ~11119.5 m in 3000 s moving,
+    // flat 100 m elevation. Truth: 6.91 mi, pace 4:30/km = 7:14/mi,
+    // trimmed shown length ~10119.5 m = 6.29 mi, peak 100 m = 328 ft.
+    let metric = gen(&equator(11, true, true));
+    let opts = Options {
+        units: routeposter::render::Units::Imperial,
+        ..Options::default()
+    };
+    let g = generate(
+        "test.gpx",
+        equator(11, true, true).as_bytes(),
+        &opts,
+        "a.svg",
+        "b.svg",
+    )
+    .unwrap();
+    for svg in [&g.animated_svg, &g.static_svg] {
+        assert!(svg.contains(">6.91<tspan"), "distance card must be miles");
+        assert!(svg.contains(" mi</tspan>"));
+        assert!(svg.contains(">7:14<tspan"), "pace must convert to /mi");
+        assert!(svg.contains(" /mi</tspan>"));
+        assert!(svg.contains(" ft</tspan>"), "elev gain card must be ft");
+        assert!(svg.contains("6.29 MI SHOWN"));
+        assert!(svg.contains(">328 ft</text>"), "peak label must be ft");
+        assert!(svg.contains(">1 mi</text>"), "scale bar must be imperial");
+        assert!(!svg.contains("KM SHOWN"));
+        assert!(!svg.contains(" /km</tspan>"));
+        // Privacy wording is unit-independent.
+        assert!(svg.contains("PRIVACY-TRIMMED START/FINISH"));
+    }
+    // Metric default is unchanged.
+    assert!(metric.animated_svg.contains(">11.12<tspan"));
+    assert!(metric.animated_svg.contains(" km</tspan>"));
+    assert!(metric.animated_svg.contains("10.12 KM SHOWN"));
+    // Manifest stats stay metric in both modes; only render.units differs.
+    assert_eq!(
+        manifest_num(&g, "stats", "distance_m"),
+        manifest_num(&metric, "stats", "distance_m")
+    );
+    assert_eq!(
+        manifest_num(&g, "stats", "pace_s_per_km"),
+        manifest_num(&metric, "stats", "pace_s_per_km")
+    );
+    assert_eq!(
+        g.manifest
+            .get("render")
+            .and_then(|r| r.get("units"))
+            .and_then(|u| u.as_str()),
+        Some("imperial")
+    );
+    assert_eq!(
+        metric
+            .manifest
+            .get("render")
+            .and_then(|r| r.get("units"))
+            .and_then(|u| u.as_str()),
+        Some("metric")
+    );
+    assert!(routeposter::render::Units::parse("imperial").is_ok());
+    assert!(routeposter::render::Units::parse("yards").is_err());
 }

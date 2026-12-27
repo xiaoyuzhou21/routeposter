@@ -11,7 +11,8 @@ Zero-dependency Rust CLI + MCP server. GPX in, vertical poster out.
 
 ```sh
 routeposter <input.gpx> [-o poster.svg] [--static poster-static.svg] \
-    [--title T] [--theme night|paper|dawn] [--trim-m 500] [--duration 12] [--json]
+    [--title T] [--theme night|paper|dawn] [--units metric|imperial] \
+    [--trim-m 500] [--duration 12] [--json]
 routeposter themes
 routeposter mcp
 ```
@@ -20,6 +21,8 @@ routeposter mcp
   suffix replaced by `.poster.svg` (animated) and `.poster-static.svg`
   (static), e.g. `run.gpx` -> `run.poster.svg` + `run.poster-static.svg`.
 - `--json` prints only the JSON manifest to stdout.
+- `--units imperial` switches poster display to mi / min-per-mi / ft
+  (markers and scale bar included); manifest statistics stay metric.
 - Exit code 2 on any validation/parse/IO error; a failed run writes
   nothing and never clobbers existing posters (temp file + rename).
 
@@ -30,7 +33,7 @@ One tool:
 
 ```
 route_poster{input_path, output_path?, static_path?, title?,
-             trim_m?, duration_s?, theme?}
+             trim_m?, duration_s?, theme?, units?}
 ```
 
 Returns the manifest as text + `structuredContent`; failures are

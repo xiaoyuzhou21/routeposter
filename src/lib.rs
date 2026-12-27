@@ -45,6 +45,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 pub struct Options {
     pub title: Option<String>,
     pub theme: render::Theme,
+    pub units: render::Units,
     pub trim_m: f64,
     pub duration_s: f64,
 }
@@ -54,6 +55,7 @@ impl Default for Options {
         Options {
             title: None,
             theme: render::Theme::Night,
+            units: render::Units::Metric,
             trim_m: 500.0,
             duration_s: 12.0,
         }
@@ -207,8 +209,22 @@ pub fn generate(
             .warnings
             .push("title_truncated_to_200_chars".to_string());
     }
-    let animated_svg = render::render_svg(&processed, &title, opts.theme, opts.duration_s, true);
-    let static_svg = render::render_svg(&processed, &title, opts.theme, opts.duration_s, false);
+    let animated_svg = render::render_svg(
+        &processed,
+        &title,
+        opts.theme,
+        opts.units,
+        opts.duration_s,
+        true,
+    );
+    let static_svg = render::render_svg(
+        &processed,
+        &title,
+        opts.theme,
+        opts.units,
+        opts.duration_s,
+        false,
+    );
     let manifest = manifest::build(
         source_file_name,
         &parsed,

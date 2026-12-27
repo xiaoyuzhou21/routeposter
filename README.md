@@ -17,34 +17,35 @@ routeposter run.gpx --json
 - **Static SVG too**: every run also writes a static version (`run.poster-static.svg` for input `run.gpx`) for places that do not animate SVG, or where you want a still image.
 - **Privacy trim by default**: the first 500 m and the last 500 m of the track are trimmed before rendering, so the poster does not start or end exactly at your door. This reduces exposure; it is not a guarantee of anonymity — check the poster before sharing it, since a route's shape can still be recognisable.
 - **Three themes**: `night` (dark navy), `paper` (light) and `dawn` (plum sunrise).
+- **Metric or imperial display**: `--units imperial` prints miles, min/mile pace and feet (distance markers and scale bar included); the JSON manifest statistics stay metric either way.
 - **JSON summary**: with `--json`, a machine-readable summary of the run is printed for scripts and agents.
 - **Agent-ready**: ships with MCP support and a `SKILL.md`, so AI agents can generate posters as a tool call instead of shelling out blindly.
 - **Zero-dependency single binary**: a single Rust binary. No runtime, no map tiles to download, no network access needed.
 
 ## Install
 
-Download a prebuilt binary from the [Releases](https://github.com/xiaoyuzhou21/routeposter/releases) page (current version: **v0.1.1**). The v0.1.1 release assets are:
+Download a prebuilt binary from the [Releases](https://github.com/xiaoyuzhou21/routeposter/releases) page (current version: **v0.1.2**). The v0.1.2 release assets are:
 
 | Platform | Asset |
 | --- | --- |
-| Linux (x86_64) | `routeposter-v0.1.1-linux-x86_64.tar.gz` |
-| Linux (arm64) | `routeposter-v0.1.1-linux-arm64.tar.gz` |
-| macOS (Apple Silicon, arm64) | `routeposter-v0.1.1-macos-arm64.tar.gz` |
-| macOS (Intel, x86_64) | `routeposter-v0.1.1-macos-x86_64.tar.gz` |
-| Windows (x86_64) | `routeposter-v0.1.1-windows-x86_64.zip` |
+| Linux (x86_64) | `routeposter-v0.1.2-linux-x86_64.tar.gz` |
+| Linux (arm64) | `routeposter-v0.1.2-linux-arm64.tar.gz` |
+| macOS (Apple Silicon, arm64) | `routeposter-v0.1.2-macos-arm64.tar.gz` |
+| macOS (Intel, x86_64) | `routeposter-v0.1.2-macos-x86_64.tar.gz` |
+| Windows (x86_64) | `routeposter-v0.1.2-windows-x86_64.zip` |
 | Offline demo page | `routeposter-demo.html` |
 | Checksums | `SHA256SUMS.txt` |
 
-Each archive contains a folder (for example `routeposter-v0.1.1-linux-x86_64/`) holding the `routeposter` binary (`routeposter.exe` on Windows) plus LICENSE and the READMEs. On Linux/macOS:
+Each archive contains a folder (for example `routeposter-v0.1.2-linux-x86_64/`) holding the `routeposter` binary (`routeposter.exe` on Windows) plus LICENSE and the READMEs. On Linux/macOS:
 
 ```bash
-tar -xzf routeposter-v0.1.1-linux-x86_64.tar.gz
-cd routeposter-v0.1.1-linux-x86_64
+tar -xzf routeposter-v0.1.2-linux-x86_64.tar.gz
+cd routeposter-v0.1.2-linux-x86_64
 chmod +x ./routeposter
 ./routeposter --version
 ```
 
-(Use your platform's archive and folder names.) On Windows, unzip `routeposter-v0.1.1-windows-x86_64.zip` and run `routeposter.exe` inside the extracted folder. Verify downloads against `SHA256SUMS.txt` with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`) in the folder containing the downloaded assets. `routeposter-demo.html` is a single-file offline demo page — open it in a browser, no install needed.
+(Use your platform's archive and folder names.) On Windows, unzip `routeposter-v0.1.2-windows-x86_64.zip` and run `routeposter.exe` inside the extracted folder. Verify downloads against `SHA256SUMS.txt` with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`) in the folder containing the downloaded assets. `routeposter-demo.html` is a single-file offline demo page — open it in a browser, no install needed.
 
 Or build from source with a Rust toolchain:
 
@@ -54,7 +55,7 @@ cd routeposter
 cargo build --release
 ```
 
-Binary size: **530,848 bytes** (Linux x86_64 release, stripped, measured) — zero dependencies, no network.
+Binary size: **534,944 bytes** (Linux x86_64 release, stripped, measured) — zero dependencies, no network.
 
 ## Usage
 
@@ -70,6 +71,9 @@ routeposter run.gpx --theme night --json
 
 # Plum-sunrise "dawn" theme
 routeposter run.gpx --theme dawn
+
+# Imperial poster units (mi, min/mi pace, ft)
+routeposter run.gpx --units imperial
 ```
 
 By default, `routeposter run.gpx` writes two files next to the input naming scheme: `run.poster.svg` (the 1080×1920 animated poster) and `run.poster-static.svg` (the static version). The first and last 500 m of the track are trimmed for privacy before rendering. Add `--json` to print the machine-readable summary of the run to stdout instead of a human summary.
@@ -81,6 +85,7 @@ By default, `routeposter run.gpx` writes two files next to the input naming sche
 | `--static <path>` | Static poster SVG path | input path with its suffix replaced by `.poster-static.svg` (e.g. `run.gpx` → `run.poster-static.svg`) |
 | `--title <text>` | Poster title | track/metadata name, else the file name |
 | `--theme <name>` | Poster theme: `night`, `paper` or `dawn` | `night` |
+| `--units <name>` | Poster display units: `metric` (km, min/km, m) or `imperial` (mi, min/mi, ft); manifest statistics stay metric | `metric` |
 | `--trim-m <metres>` | Privacy trim from **both** the start and the finish | `500` |
 | `--duration <secs>` | Animation loop duration in seconds (range 1–120) | `12` |
 | `--json` | Print the JSON summary to stdout (nothing else) | off |
@@ -118,6 +123,7 @@ The complete `route_poster` input (only `input_path` is required; unknown fields
 | `trim_m` | number | Privacy trim in metres from both ends (range 0–100000) | `500` |
 | `duration_s` | number | Animation loop duration in seconds (range 1–120) | `12` |
 | `theme` | string | Poster theme: `night`, `paper` or `dawn` | `night` |
+| `units` | string | Poster display units: `metric` or `imperial` | `metric` |
 
 ## SKILL
 

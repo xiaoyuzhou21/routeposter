@@ -9,7 +9,7 @@
 
 use crate::cli::{default_outputs, generate_files};
 use crate::json::{self, Value};
-use crate::render::Theme;
+use crate::render::{Theme, Units};
 use crate::{Error, Options, Result, VERSION};
 use std::io::{BufRead, Read, Write};
 use std::path::PathBuf;
@@ -81,6 +81,7 @@ fn tool_schema() -> Value {
                         ("trim_m", prop("number", "Privacy trim in metres from both ends, 0-100000 (default 500)")),
                         ("duration_s", prop("number", "Animation loop seconds, 1-120 (default 12)")),
                         ("theme", prop("string", "\"night\" (default), \"paper\" or \"dawn\"")),
+                        ("units", prop("string", "\"metric\" (default: km, /km pace, m) or \"imperial\" (mi, /mi pace, ft) poster display units")),
                     ]),
                 ),
                 (
@@ -128,7 +129,7 @@ fn call_route_poster_inner(arguments: &Value) -> Result<Value> {
         Value::Obj(pairs) => pairs,
         _ => return Err(Error::new("route_poster arguments must be an object")),
     };
-    const KNOWN: [&str; 7] = [
+    const KNOWN: [&str; 8] = [
         "input_path",
         "output_path",
         "static_path",
@@ -136,6 +137,7 @@ fn call_route_poster_inner(arguments: &Value) -> Result<Value> {
         "trim_m",
         "duration_s",
         "theme",
+        "units",
     ];
     for (key, _) in pairs {
         if !KNOWN.contains(&key.as_str()) {
@@ -173,6 +175,10 @@ fn call_route_poster_inner(arguments: &Value) -> Result<Value> {
         theme: match get_string("theme")? {
             Some(theme) => Theme::parse(&theme)?,
             None => defaults.theme,
+        },
+        units: match get_string("units")? {
+            Some(units) => Units::parse(&units)?,
+            None => defaults.units,
         },
         trim_m: get_number("trim_m")?.unwrap_or(defaults.trim_m),
         duration_s: get_number("duration_s")?.unwrap_or(defaults.duration_s),

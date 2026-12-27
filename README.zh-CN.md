@@ -17,34 +17,35 @@ routeposter run.gpx --json
 - **同时给出静态 SVG**：每次运行还会写出一份静态版（输入 `run.gpx` 时为 `run.poster-static.svg`），供不支持 SVG 动画的平台使用，或在你只想要一张静图时使用。
 - **默认隐私裁切**：渲染前会裁掉轨迹开头 500 米与结尾 500 米，海报不会正好从你家门口开始或结束。这能降低暴露风险，但不保证匿名——分享前请先检查海报，路线形状本身仍可能被认出来。
 - **三种主题**：`night`（深海军蓝）、`paper`（浅色纸面）与 `dawn`（李子色晨光）。
+- **公制/英制显示**：`--units imperial` 时海报打印英里、分钟/英里配速与英尺（距离标记与比例尺一并切换）；JSON 摘要里的统计始终是公制。
 - **JSON 摘要**：加上 `--json` 后，会输出本次运行的机器可读摘要，方便脚本和 agent 解析。
 - **为 agent 而备**：内置 MCP 支持并附带 `SKILL.md`，AI agent 可以把生成海报当作一次工具调用，而不是盲目拼命令行。
 - **零依赖单二进制**：单个 Rust 二进制文件，无需运行时、无需下载地图瓦片、无需联网。
 
 ## 安装
 
-从 [Releases](https://github.com/xiaoyuzhou21/routeposter/releases) 页面下载预编译二进制（当前版本：**v0.1.1**）。v0.1.1 的发布资产如下：
+从 [Releases](https://github.com/xiaoyuzhou21/routeposter/releases) 页面下载预编译二进制（当前版本：**v0.1.2**）。v0.1.2 的发布资产如下：
 
 | 平台 | 资产文件 |
 | --- | --- |
-| Linux（x86_64） | `routeposter-v0.1.1-linux-x86_64.tar.gz` |
-| Linux（arm64） | `routeposter-v0.1.1-linux-arm64.tar.gz` |
-| macOS（Apple Silicon，arm64） | `routeposter-v0.1.1-macos-arm64.tar.gz` |
-| macOS（Intel，x86_64） | `routeposter-v0.1.1-macos-x86_64.tar.gz` |
-| Windows（x86_64） | `routeposter-v0.1.1-windows-x86_64.zip` |
+| Linux（x86_64） | `routeposter-v0.1.2-linux-x86_64.tar.gz` |
+| Linux（arm64） | `routeposter-v0.1.2-linux-arm64.tar.gz` |
+| macOS（Apple Silicon，arm64） | `routeposter-v0.1.2-macos-arm64.tar.gz` |
+| macOS（Intel，x86_64） | `routeposter-v0.1.2-macos-x86_64.tar.gz` |
+| Windows（x86_64） | `routeposter-v0.1.2-windows-x86_64.zip` |
 | 离线演示页 | `routeposter-demo.html` |
 | 校验和 | `SHA256SUMS.txt` |
 
-每个压缩包内含一个同名文件夹（例如 `routeposter-v0.1.1-linux-x86_64/`），里面是 `routeposter` 二进制（Windows 为 `routeposter.exe`）及 LICENSE 与两份 README。Linux/macOS 上：
+每个压缩包内含一个同名文件夹（例如 `routeposter-v0.1.2-linux-x86_64/`），里面是 `routeposter` 二进制（Windows 为 `routeposter.exe`）及 LICENSE 与两份 README。Linux/macOS 上：
 
 ```bash
-tar -xzf routeposter-v0.1.1-linux-x86_64.tar.gz
-cd routeposter-v0.1.1-linux-x86_64
+tar -xzf routeposter-v0.1.2-linux-x86_64.tar.gz
+cd routeposter-v0.1.2-linux-x86_64
 chmod +x ./routeposter
 ./routeposter --version
 ```
 
-（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `routeposter-v0.1.1-windows-x86_64.zip`，运行解压文件夹内的 `routeposter.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`routeposter-demo.html` 是单文件的离线演示页，用浏览器打开即可，无需安装。
+（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `routeposter-v0.1.2-windows-x86_64.zip`，运行解压文件夹内的 `routeposter.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`routeposter-demo.html` 是单文件的离线演示页，用浏览器打开即可，无需安装。
 
 也可以用 Rust 工具链从源码构建：
 
@@ -54,7 +55,7 @@ cd routeposter
 cargo build --release
 ```
 
-二进制体积：**530,848 字节**（Linux x86_64 release，strip 后实测）——零依赖、无网络。
+二进制体积：**534,944 字节**（Linux x86_64 release，strip 后实测）——零依赖、无网络。
 
 ## 用法
 
@@ -70,6 +71,9 @@ routeposter run.gpx --theme night --json
 
 # 李子色晨光 dawn 主题
 routeposter run.gpx --theme dawn
+
+# 英制海报单位（mi、分钟/mi 配速、ft）
+routeposter run.gpx --units imperial
 ```
 
 默认情况下，`routeposter run.gpx` 会按输入文件名写出两个文件：`run.poster.svg`（1080×1920 动画海报）与 `run.poster-static.svg`（静态版）。渲染前会为隐私裁掉轨迹开头与结尾各 500 米。加上 `--json` 可把本次运行的机器可读摘要输出到 stdout（代替文字摘要）。
@@ -81,6 +85,7 @@ routeposter run.gpx --theme dawn
 | `--static <path>` | 静态版海报 SVG 的输出路径 | 输入路径后缀替换为 `.poster-static.svg`（如 `run.gpx` → `run.poster-static.svg`） |
 | `--title <text>` | 海报标题 | 轨迹／元数据名称，否则用文件名 |
 | `--theme <name>` | 海报主题：`night`、`paper` 或 `dawn` | `night` |
+| `--units <name>` | 海报显示单位：`metric`（km、分钟/km、m）或 `imperial`（mi、分钟/mi、ft）；摘要统计始终公制 | `metric` |
 | `--trim-m <metres>` | 隐私裁切米数，开头与结尾**各**裁这么多 | `500` |
 | `--duration <secs>` | 动画循环时长（秒，范围 1–120） | `12` |
 | `--json` | 把 JSON 摘要输出到 stdout（不输出其他内容） | 关闭 |
@@ -118,6 +123,7 @@ routeposter 可以作为 MCP（Model Context Protocol）服务器使用，把海
 | `trim_m` | number | 隐私裁切米数，开头与结尾各裁这么多（范围 0–100000） | `500` |
 | `duration_s` | number | 动画循环时长（秒，范围 1–120） | `12` |
 | `theme` | string | 海报主题：`night`、`paper` 或 `dawn` | `night` |
+| `units` | string | 海报显示单位：`metric` 或 `imperial` | `metric` |
 
 ## SKILL
 

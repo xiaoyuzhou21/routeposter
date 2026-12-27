@@ -4,7 +4,7 @@
 //! temporary files in the target directories and renamed into place, so
 //! a failed run leaves zero residue and never clobbers existing posters.
 
-use crate::render::Theme;
+use crate::render::{Theme, Units, M_PER_MILE};
 use crate::{generate, Error, Generated, Options, Result, MAX_INPUT_BYTES, VERSION};
 use std::fs;
 use std::io::Write;
@@ -28,6 +28,8 @@ OPTIONS:
                             .poster-static.svg (run.gpx -> run.poster-static.svg)
         --title <text>      Poster title (default: track/metadata name, else file name)
         --theme <name>      night (default), paper or dawn; see `routeposter themes`
+        --units <name>      metric (default: km, /km pace, m) or imperial
+                            (mi, /mi pace, ft) poster display units
         --trim-m <metres>   Privacy trim from BOTH start and finish (default 500)
         --duration <secs>   Animation loop duration, 1-120 (default 12)
         --json              Print the JSON manifest to stdout (nothing else)
@@ -43,7 +45,7 @@ tiles, no scripts, no external references in the SVG.
 MCP:
     `routeposter mcp` serves the Model Context Protocol over stdio with
     one tool, route_poster{input_path, output_path?, static_path?,
-    title?, trim_m?, duration_s?, theme?}.
+    title?, trim_m?, duration_s?, theme?, units?}.
 
 Exit codes: 0 success, 2 any validation/parse/IO error (no files written).
 ";
@@ -359,6 +361,10 @@ fn parse_args(args: &[String]) -> Result<CliArgs> {
                 mark("--theme", &mut seen)?;
                 opts.theme = Theme::parse(&take_value(&mut i, "--theme")?)?;
             }
+            "--units" => {
+                mark("--units", &mut seen)?;
+                opts.units = Units::parse(&take_value(&mut i, "--units")?)?;
+            }
             "--trim-m" => {
                 mark("--trim-m", &mut seen)?;
                 opts.trim_m = parse_number("--trim-m", &take_value(&mut i, "--trim-m")?)?;
@@ -443,10 +449,13 @@ fn run_inner(args: &[String]) -> Result<i32> {
             } else {
                 println!("Animated poster: {}", output.display());
                 println!("Static poster:   {}", static_output.display());
+                let (distance, distance_unit) = match parsed.opts.units {
+                    Units::Metric => (generated.distance_m / 1000.0, "km"),
+                    Units::Imperial => (generated.distance_m / M_PER_MILE, "mi"),
+                };
                 println!(
-                    "Title: {} · Distance: {:.2} km · Theme: {} · Privacy trim: {:.0} m each end",
+                    "Title: {} · Distance: {distance:.2} {distance_unit} · Theme: {} · Privacy trim: {:.0} m each end",
                     generated.title,
-                    generated.distance_m / 1000.0,
                     parsed.opts.theme.name(),
                     parsed.opts.trim_m
                 );
