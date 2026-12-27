@@ -551,6 +551,25 @@ fn invalid_args_leave_zero_residue() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+/// Escape a string for embedding inside a JSON string literal.
+/// Windows paths contain backslashes (`C:\Users\...`), which are
+/// invalid JSON escapes (`\U`) when interpolated raw.
+fn json_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
 #[test]
 fn mcp_smoke() {
     let dir = temp_dir("mcp");
@@ -562,6 +581,12 @@ fn mcp_smoke() {
         .to_string_lossy()
         .into_owned();
     let notify_output = dir.join("notify.poster.svg").to_string_lossy().into_owned();
+    // JSON-escaped copies for interpolation into request lines; the
+    // raw paths above stay in use for filesystem assertions.
+    let input_path_json = json_escape(&input_path);
+    let output_path_json = json_escape(&output_path);
+    let static_path_json = json_escape(&static_path);
+    let notify_output_json = json_escape(&notify_output);
 
     let mut child = Command::new(bin())
         .arg("mcp")
@@ -578,11 +603,11 @@ fn mcp_smoke() {
             r#"{"jsonrpc":"2.0","id":2,"method":"ping"}"#.to_string(),
             r#"{"jsonrpc":"2.0","id":3,"method":"tools/list"}"#.to_string(),
             format!(
-                r#"{{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{{"name":"route_poster","arguments":{{"input_path":"{input_path}","output_path":"{output_path}","static_path":"{static_path}","theme":"paper"}}}}}}"#
+                r#"{{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{{"name":"route_poster","arguments":{{"input_path":"{input_path_json}","output_path":"{output_path_json}","static_path":"{static_path_json}","theme":"paper"}}}}}}"#
             ),
             // Notification tool call: must not execute, must not reply.
             format!(
-                r#"{{"jsonrpc":"2.0","method":"tools/call","params":{{"name":"route_poster","arguments":{{"input_path":"{input_path}","output_path":"{notify_output}"}}}}}}"#
+                r#"{{"jsonrpc":"2.0","method":"tools/call","params":{{"name":"route_poster","arguments":{{"input_path":"{input_path_json}","output_path":"{notify_output_json}"}}}}}}"#
             ),
             // Unknown tool and bad arguments come back as isError.
             r#"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"nope","arguments":{}}}"#.to_string(),
