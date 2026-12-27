@@ -16,35 +16,35 @@ routeposter run.gpx --json
 - **竖屏动画海报**：把你的路线渲染到 1080×1920（9:16）画布上，输出动画 SVG——为手机屏幕与竖屏信息流而设。
 - **同时给出静态 SVG**：每次运行还会写出一份静态版（输入 `run.gpx` 时为 `run.poster-static.svg`），供不支持 SVG 动画的平台使用，或在你只想要一张静图时使用。
 - **默认隐私裁切**：渲染前会裁掉轨迹开头 500 米与结尾 500 米，海报不会正好从你家门口开始或结束。这能降低暴露风险，但不保证匿名——分享前请先检查海报，路线形状本身仍可能被认出来。
-- **两种主题**：`night`（深色）与 `paper`（浅色）。
+- **三种主题**：`night`（深海军蓝）、`paper`（浅色纸面）与 `dawn`（李子色晨光）。
 - **JSON 摘要**：加上 `--json` 后，会输出本次运行的机器可读摘要，方便脚本和 agent 解析。
 - **为 agent 而备**：内置 MCP 支持并附带 `SKILL.md`，AI agent 可以把生成海报当作一次工具调用，而不是盲目拼命令行。
 - **零依赖单二进制**：单个 Rust 二进制文件，无需运行时、无需下载地图瓦片、无需联网。
 
 ## 安装
 
-从 [Releases](https://github.com/xiaoyuzhou21/routeposter/releases) 页面下载预编译二进制（当前版本：**v0.1.0**）。v0.1.0 的发布资产如下：
+从 [Releases](https://github.com/xiaoyuzhou21/routeposter/releases) 页面下载预编译二进制（当前版本：**v0.1.1**）。v0.1.1 的发布资产如下：
 
 | 平台 | 资产文件 |
 | --- | --- |
-| Linux（x86_64） | `routeposter-v0.1.0-linux-x86_64.tar.gz` |
-| Linux（arm64） | `routeposter-v0.1.0-linux-arm64.tar.gz` |
-| macOS（Apple Silicon，arm64） | `routeposter-v0.1.0-macos-arm64.tar.gz` |
-| macOS（Intel，x86_64） | `routeposter-v0.1.0-macos-x86_64.tar.gz` |
-| Windows（x86_64） | `routeposter-v0.1.0-windows-x86_64.zip` |
+| Linux（x86_64） | `routeposter-v0.1.1-linux-x86_64.tar.gz` |
+| Linux（arm64） | `routeposter-v0.1.1-linux-arm64.tar.gz` |
+| macOS（Apple Silicon，arm64） | `routeposter-v0.1.1-macos-arm64.tar.gz` |
+| macOS（Intel，x86_64） | `routeposter-v0.1.1-macos-x86_64.tar.gz` |
+| Windows（x86_64） | `routeposter-v0.1.1-windows-x86_64.zip` |
 | 离线演示页 | `routeposter-demo.html` |
 | 校验和 | `SHA256SUMS.txt` |
 
-每个压缩包内含一个同名文件夹（例如 `routeposter-v0.1.0-linux-x86_64/`），里面是 `routeposter` 二进制（Windows 为 `routeposter.exe`）及 LICENSE 与两份 README。Linux/macOS 上：
+每个压缩包内含一个同名文件夹（例如 `routeposter-v0.1.1-linux-x86_64/`），里面是 `routeposter` 二进制（Windows 为 `routeposter.exe`）及 LICENSE 与两份 README。Linux/macOS 上：
 
 ```bash
-tar -xzf routeposter-v0.1.0-linux-x86_64.tar.gz
-cd routeposter-v0.1.0-linux-x86_64
+tar -xzf routeposter-v0.1.1-linux-x86_64.tar.gz
+cd routeposter-v0.1.1-linux-x86_64
 chmod +x ./routeposter
 ./routeposter --version
 ```
 
-（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `routeposter-v0.1.0-windows-x86_64.zip`，运行解压文件夹内的 `routeposter.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`routeposter-demo.html` 是单文件的离线演示页，用浏览器打开即可，无需安装。
+（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `routeposter-v0.1.1-windows-x86_64.zip`，运行解压文件夹内的 `routeposter.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`routeposter-demo.html` 是单文件的离线演示页，用浏览器打开即可，无需安装。
 
 也可以用 Rust 工具链从源码构建：
 
@@ -67,6 +67,9 @@ routeposter run.gpx --theme paper
 
 # 显式指定深色主题
 routeposter run.gpx --theme night --json
+
+# 李子色晨光 dawn 主题
+routeposter run.gpx --theme dawn
 ```
 
 默认情况下，`routeposter run.gpx` 会按输入文件名写出两个文件：`run.poster.svg`（1080×1920 动画海报）与 `run.poster-static.svg`（静态版）。渲染前会为隐私裁掉轨迹开头与结尾各 500 米。加上 `--json` 可把本次运行的机器可读摘要输出到 stdout（代替文字摘要）。
@@ -77,11 +80,11 @@ routeposter run.gpx --theme night --json
 | `-o, --output <path>` | 动画版海报 SVG 的输出路径 | 输入路径后缀替换为 `.poster.svg`（如 `run.gpx` → `run.poster.svg`） |
 | `--static <path>` | 静态版海报 SVG 的输出路径 | 输入路径后缀替换为 `.poster-static.svg`（如 `run.gpx` → `run.poster-static.svg`） |
 | `--title <text>` | 海报标题 | 轨迹／元数据名称，否则用文件名 |
-| `--theme <name>` | 海报主题：`night` 或 `paper` | `night` |
+| `--theme <name>` | 海报主题：`night`、`paper` 或 `dawn` | `night` |
 | `--trim-m <metres>` | 隐私裁切米数，开头与结尾**各**裁这么多 | `500` |
 | `--duration <secs>` | 动画循环时长（秒，范围 1–120） | `12` |
 | `--json` | 把 JSON 摘要输出到 stdout（不输出其他内容） | 关闭 |
-| `themes` | 子命令：列出可用主题（`night`、`paper`）并退出 | — |
+| `themes` | 子命令：列出可用主题（`night`、`paper`、`dawn`）并退出 | — |
 | `mcp` | 子命令：通过 stdio 提供 MCP 服务（见下文 [MCP](#mcp)） | — |
 | `-h, --help` | 输出帮助并退出 | — |
 | `-V, --version` | 输出版本号并退出 | — |
@@ -94,6 +97,7 @@ routeposter run.gpx --theme night --json
 | --- | --- |
 | `night` | 深色背景、发光的路线——为夜跑与深色信息流而设 |
 | `paper` | 浅色纸面背景、深色墨迹——为偏印刷感、极简的分享而设 |
+| `dawn` | 李子色晨光背景、珊瑚色路线、金色点缀——为清晨出发的跑步而设 |
 
 ## 隐私裁切
 
@@ -113,7 +117,7 @@ routeposter 可以作为 MCP（Model Context Protocol）服务器使用，把海
 | `title` | string | 海报标题 | 轨迹／元数据名称，否则用文件名 |
 | `trim_m` | number | 隐私裁切米数，开头与结尾各裁这么多（范围 0–100000） | `500` |
 | `duration_s` | number | 动画循环时长（秒，范围 1–120） | `12` |
-| `theme` | string | 海报主题：`night` 或 `paper` | `night` |
+| `theme` | string | 海报主题：`night`、`paper` 或 `dawn` | `night` |
 
 ## SKILL
 

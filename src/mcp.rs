@@ -80,7 +80,7 @@ fn tool_schema() -> Value {
                         ("title", prop("string", "Poster title (default: track/metadata name)")),
                         ("trim_m", prop("number", "Privacy trim in metres from both ends, 0-100000 (default 500)")),
                         ("duration_s", prop("number", "Animation loop seconds, 1-120 (default 12)")),
-                        ("theme", prop("string", "\"night\" (default) or \"paper\"")),
+                        ("theme", prop("string", "\"night\" (default), \"paper\" or \"dawn\"")),
                     ]),
                 ),
                 (

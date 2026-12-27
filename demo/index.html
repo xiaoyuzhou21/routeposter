@@ -38,6 +38,7 @@
   }
   .poster.night{background:linear-gradient(180deg,#0d1530 0%,#101c42 55%,#0a1026 100%);color:#eef1ff}
   .poster.paper{background:linear-gradient(180deg,#f7f1e3 0%,#f3ead6 55%,#ece0c6 100%);color:#2b2417}
+  .poster.dawn{background:linear-gradient(180deg,#3d1d4e 0%,#2a1438 55%,#1d0f2b 100%);color:#fff5ec}
   .poster canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .poster-head{position:absolute;top:0;left:0;right:0;padding:18px 20px 0;pointer-events:none}
   .poster-kicker{font-size:11px;letter-spacing:.34em;opacity:.75}
@@ -50,6 +51,7 @@
   .card{border-radius:14px;padding:9px 10px;text-align:center;backdrop-filter:blur(4px)}
   .poster.night .card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
   .poster.paper .card{background:rgba(43,36,23,.06);border:1px solid rgba(43,36,23,.16)}
+  .poster.dawn .card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
   .card .v{font-size:19px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
   .card .v small{font-size:11px;font-weight:600;opacity:.7}
   .card .k{font-size:11px;opacity:.7;letter-spacing:.14em;margin-top:2px}
@@ -134,6 +136,7 @@
         <div class="seg" role="group" aria-label="海报主题">
           <button type="button" id="themeNight" aria-pressed="true">🌙 夜幕 night</button>
           <button type="button" id="themePaper" aria-pressed="false">📄 纸面 paper</button>
+          <button type="button" id="themeDawn" aria-pressed="false">🌅 晨光 dawn</button>
         </div>
         <div class="field">
           <label for="seedRange">轨迹种子 <output id="seedOut" for="seedRange">7</output></label>
@@ -170,6 +173,13 @@
             <button type="button" class="copy" data-copy="cmdPaper">复制</button>
           </div>
         </div>
+        <div class="cmd">
+          <div class="cmd-label">4 · 晨光主题渲染</div>
+          <div class="cmd-row">
+            <code id="cmdDawn">routeposter track.gpx --theme dawn</code>
+            <button type="button" class="copy" data-copy="cmdDawn">复制</button>
+          </div>
+        </div>
         <p class="hint">把 <b>track.gpx</b> 换成你自己的 GPX 文件路径即可；命令为固定示例文本，不含任何用户输入拼接。</p>
       </div>
 
@@ -201,7 +211,10 @@
              dot: "#ffffff", start: "#5eead4", end: "#ff7a7a", label: "rgba(238,241,255,0.65)" },
     paper: { route: "#c05621", routeSoft: "rgba(192,86,33,0.16)", elev: "#2f6f5e",
              elevFill: "rgba(47,111,94,0.18)", grid: "rgba(43,36,23,0.10)",
-             dot: "#2b2417", start: "#2f6f5e", end: "#b03030", label: "rgba(43,36,23,0.60)" }
+             dot: "#2b2417", start: "#2f6f5e", end: "#b03030", label: "rgba(43,36,23,0.60)" },
+    dawn: { route: "#ff9e64", routeSoft: "rgba(255,158,100,0.22)", elev: "#ffd166",
+             elevFill: "rgba(255,209,102,0.20)", grid: "rgba(255,255,255,0.08)",
+             dot: "#ffffff", start: "#8ef0c8", end: "#ff7a90", label: "rgba(255,245,236,0.65)" }
   };
 
   var poster = document.getElementById("poster");
@@ -213,6 +226,7 @@
   var distOut = document.getElementById("distOut");
   var themeNightBtn = document.getElementById("themeNight");
   var themePaperBtn = document.getElementById("themePaper");
+  var themeDawnBtn = document.getElementById("themeDawn");
 
   var state = { theme: "night", seed: 7, distanceKm: 42, track: null, animStart: 0, raf: 0 };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -378,7 +392,7 @@
     var st = stats(state.track, state.distanceKm);
     document.getElementById("posterTitle").textContent = TITLES[state.seed % TITLES.length];
     document.getElementById("posterMeta").textContent =
-      "合成轨迹 · 种子 " + state.seed + " · " + (state.theme === "night" ? "夜幕" : "纸面") + "主题";
+      "合成轨迹 · 种子 " + state.seed + " · " + (state.theme === "night" ? "夜幕" : state.theme === "paper" ? "纸面" : "晨光") + "主题";
     document.getElementById("statDistance").textContent = String(state.distanceKm);
     document.getElementById("statAscent").textContent = st.ascent.toLocaleString("zh-CN");
     document.getElementById("statTime").textContent = st.time;
@@ -392,13 +406,16 @@
     state.theme = name;
     poster.classList.toggle("night", name === "night");
     poster.classList.toggle("paper", name === "paper");
+    poster.classList.toggle("dawn", name === "dawn");
     themeNightBtn.setAttribute("aria-pressed", name === "night" ? "true" : "false");
     themePaperBtn.setAttribute("aria-pressed", name === "paper" ? "true" : "false");
+    themeDawnBtn.setAttribute("aria-pressed", name === "dawn" ? "true" : "false");
     refresh(true);
   }
 
   themeNightBtn.addEventListener("click", function () { setTheme("night"); });
   themePaperBtn.addEventListener("click", function () { setTheme("paper"); });
+  themeDawnBtn.addEventListener("click", function () { setTheme("dawn"); });
   seedRange.addEventListener("input", function () {
     state.seed = parseInt(seedRange.value, 10) || 1;
     refresh(true);

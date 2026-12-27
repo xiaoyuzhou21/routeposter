@@ -27,7 +27,7 @@ OPTIONS:
                             Default: input path with its suffix replaced by
                             .poster-static.svg (run.gpx -> run.poster-static.svg)
         --title <text>      Poster title (default: track/metadata name, else file name)
-        --theme <name>      night (default) or paper; see `routeposter themes`
+        --theme <name>      night (default), paper or dawn; see `routeposter themes`
         --trim-m <metres>   Privacy trim from BOTH start and finish (default 500)
         --duration <secs>   Animation loop duration, 1-120 (default 12)
         --json              Print the JSON manifest to stdout (nothing else)
@@ -50,9 +50,10 @@ Exit codes: 0 success, 2 any validation/parse/IO error (no files written).
 
 pub fn themes_text() -> String {
     format!(
-        "night — {}\npaper — {}\n",
+        "night — {}\npaper — {}\ndawn — {}\n",
         Theme::Night.description(),
-        Theme::Paper.description()
+        Theme::Paper.description(),
+        Theme::Dawn.description()
     )
 }
 

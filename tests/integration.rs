@@ -506,11 +506,12 @@ fn cli_help_version_themes() {
     assert!(stdout.contains(".poster-static.svg"));
     let (code, stdout, _) = run_cli(&dir, &["--version"]);
     assert_eq!(code, 0);
-    assert!(stdout.contains("0.1.0"));
+    assert!(stdout.contains(env!("CARGO_PKG_VERSION")));
     let (code, stdout, _) = run_cli(&dir, &["themes"]);
     assert_eq!(code, 0);
     assert!(stdout.contains("night"));
     assert!(stdout.contains("paper"));
+    assert!(stdout.contains("dawn"));
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -913,4 +914,38 @@ fn unknown_moving_time_card_shows_dashes_not_total_duration() {
     // No timestamps at all: same "--", not a fabricated duration.
     let g = gen(&equator(11, true, false));
     assert!(g.animated_svg.contains(">--<tspan"));
+}
+
+#[test]
+fn dawn_theme_renders_and_reports_in_manifest() {
+    let opts = Options {
+        theme: routeposter::render::Theme::Dawn,
+        ..Options::default()
+    };
+    let g = generate(
+        "test.gpx",
+        equator(11, true, true).as_bytes(),
+        &opts,
+        "a.svg",
+        "b.svg",
+    )
+    .unwrap();
+    for svg in [&g.animated_svg, &g.static_svg] {
+        // Dawn palette anchors: plum gradient, coral route, gold accent.
+        assert!(svg.contains("#3d1d4e"), "dawn bg_top missing");
+        assert!(svg.contains("#1d0f2b"), "dawn bg_bottom missing");
+        assert!(svg.contains("#ff9e64"), "dawn route missing");
+        assert!(svg.contains("#ffd166"), "dawn accent missing");
+        // Privacy wording is theme-independent.
+        assert!(svg.contains("PRIVACY-TRIMMED START/FINISH"));
+    }
+    assert_eq!(
+        g.manifest
+            .get("render")
+            .and_then(|r| r.get("theme"))
+            .and_then(|t| t.as_str()),
+        Some("dawn")
+    );
+    assert!(routeposter::render::Theme::parse("dawn").is_ok());
+    assert!(routeposter::render::Theme::parse("neon").is_err());
 }

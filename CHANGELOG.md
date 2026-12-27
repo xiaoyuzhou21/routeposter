@@ -4,6 +4,17 @@ All notable changes to routeposter are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-28
+
+### Added
+
+- Third poster theme `dawn` (plum sunrise background, coral route,
+  gold accents; small-text contrast measured >= 5.7:1 against the
+  lighter gradient stop). Available via `--theme dawn`, listed by
+  `routeposter themes`, accepted by the MCP `route_poster` tool, and
+  previewable in the offline demo page. Example poster:
+  `docs/poster-dawn.svg`.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

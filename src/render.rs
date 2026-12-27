@@ -11,6 +11,7 @@ use crate::{Error, Result};
 pub enum Theme {
     Night,
     Paper,
+    Dawn,
 }
 
 impl Theme {
@@ -18,19 +19,22 @@ impl Theme {
         match s {
             "night" => Ok(Theme::Night),
             "paper" => Ok(Theme::Paper),
-            _ => Err(Error::new("--theme must be 'night' or 'paper'")),
+            "dawn" => Ok(Theme::Dawn),
+            _ => Err(Error::new("--theme must be 'night', 'paper' or 'dawn'")),
         }
     }
     pub fn name(&self) -> &'static str {
         match self {
             Theme::Night => "night",
             Theme::Paper => "paper",
+            Theme::Dawn => "dawn",
         }
     }
     pub fn description(&self) -> &'static str {
         match self {
             Theme::Night => "deep navy background, amber route, mint accents",
             Theme::Paper => "warm paper background, vermilion route, teal accents",
+            Theme::Dawn => "plum sunrise background, coral route, gold accents",
         }
     }
 }
@@ -88,6 +92,25 @@ fn palette(theme: Theme) -> Palette {
             card: "#7a5c2e",
             start: "#126155",
             finish: "#a82c1b",
+        },
+        Theme::Dawn => Palette {
+            bg_top: "#3d1d4e",
+            bg_bottom: "#1d0f2b",
+            panel: "#ffffff",
+            panel_opacity: "0.06",
+            // Contrast vs the lighter bg_top stop (measured):
+            // text 13.2:1, muted 8.2:1, route 7.0:1, accent 9.8:1,
+            // finish 5.7:1 — all above WCAG AA 4.5:1 for small text.
+            text: "#fff5ec",
+            muted: "#dcbcd0",
+            route: "#ff9e64",
+            route_under: "#ff9e64",
+            accent: "#ffd166",
+            grid: "#ffffff",
+            contour: "#ff9e64",
+            card: "#ffffff",
+            start: "#8ef0c8",
+            finish: "#ff7a90",
         },
     }
 }

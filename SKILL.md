@@ -11,7 +11,7 @@ Zero-dependency Rust CLI + MCP server. GPX in, vertical poster out.
 
 ```sh
 routeposter <input.gpx> [-o poster.svg] [--static poster-static.svg] \
-    [--title T] [--theme night|paper] [--trim-m 500] [--duration 12] [--json]
+    [--title T] [--theme night|paper|dawn] [--trim-m 500] [--duration 12] [--json]
 routeposter themes
 routeposter mcp
 ```
