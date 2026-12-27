@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to routeposter are documented here. The format is
+based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
+this project adheres to [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-28
+
+### Added
+
+- GPX (track points, route-point fallback) to a 1080x1920 vertical
+  animated SVG route poster plus a static SVG from the same renderer.
+- Privacy trimming of start and finish (default 500 m each,
+  interpolated); statistics over the full cleaned track.
+- Hand-written XML subset parser: namespaces, entities, CDATA,
+  comments; DTD/external entities rejected; 64 MiB / depth 64 /
+  1,000,000 point limits; errors with line/column.
+- GPS spike filtering with counts, haversine distance, moving time,
+  pace, median-despiked elevation gain/loss with 4 m hysteresis,
+  elevation coverage, antimeridian longitude unwrapping,
+  Douglas-Peucker simplification, equal-time resampling (equal-distance
+  without timestamps), pause detection and timeline compression.
+- `night` and `paper` themes (`routeposter themes`), kilometre
+  markers, elevation profile with a sync indicator, data cards,
+  decorative (labelled, non-terrain) contours, scale bar, north arrow.
+- JSON manifest (schema_version 1) with no raw coordinates; `--json`
+  prints it to stdout. Deterministic output bytes.
+- MCP stdio server with the `route_poster` tool.
+- Strict argument validation (exit 2, zero residue), atomic
+  temp-file-plus-rename output writes.
+- Synthetic example track and example posters under `examples/` and
+  `docs/`.

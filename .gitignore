@@ -1,0 +1,5 @@
+/target
+.routeposter-*.tmp
+*.poster.svg
+*.poster-static.svg
+!docs/*.svg

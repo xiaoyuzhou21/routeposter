@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>routeposter · GPX 竖屏海报演示</title>
+<meta name="description" content="routeposter 离线演示：合成轨迹竖屏海报 JS 近似预览">
+<style>
+  :root{
+    --bg:#0b1020; --panel:#131a2e; --panel2:#1a2340; --text:#eef1ff; --muted:#9aa6c7;
+    --accent:#ffb454; --accent2:#5eead4; --border:#2a3560; --code:#0a0f1f;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:radial-gradient(900px 500px at 50% -10%, #24306b 0%, var(--bg) 55%);
+    color:var(--text); font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.55;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:20px 16px 36px}
+  header{text-align:center;padding:14px 0 6px}
+  .badge{display:inline-block;padding:3px 12px;border:1px solid var(--border);border-radius:999px;
+    color:var(--accent2);font-size:12px;letter-spacing:.12em}
+  h1{margin:10px 0 4px;font-size:clamp(28px,6vw,44px);letter-spacing:.01em}
+  h1 .accent{color:var(--accent)}
+  .sub{color:var(--muted);margin:0 auto;max-width:620px;font-size:15px}
+  .notice{max-width:760px;margin:16px auto 0;padding:10px 14px;border:1px dashed #8a6a2f;
+    background:rgba(255,180,84,.08);border-radius:12px;color:#ffd9a0;font-size:13px;text-align:center}
+  .layout{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:22px;margin-top:24px;align-items:start}
+  @media (max-width:820px){.layout{grid-template-columns:1fr}}
+  /* ---------- poster ---------- */
+  .poster-shell{margin:0 auto;width:min(100%,420px)}
+  .poster{
+    position:relative;aspect-ratio:9/16;border-radius:22px;overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);
+    transition:background .35s ease,color .35s ease;
+  }
+  .poster.night{background:linear-gradient(180deg,#0d1530 0%,#101c42 55%,#0a1026 100%);color:#eef1ff}
+  .poster.paper{background:linear-gradient(180deg,#f7f1e3 0%,#f3ead6 55%,#ece0c6 100%);color:#2b2417}
+  .poster canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .poster-head{position:absolute;top:0;left:0;right:0;padding:18px 20px 0;pointer-events:none}
+  .poster-kicker{font-size:11px;letter-spacing:.34em;opacity:.75}
+  .poster-title{font-size:30px;font-weight:800;line-height:1.15;margin-top:4px}
+  .poster-meta{font-size:12px;opacity:.75;margin-top:4px}
+  .poster-cards{
+    position:absolute;left:14px;right:14px;bottom:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+    pointer-events:none;
+  }
+  .card{border-radius:14px;padding:9px 10px;text-align:center;backdrop-filter:blur(4px)}
+  .poster.night .card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+  .poster.paper .card{background:rgba(43,36,23,.06);border:1px solid rgba(43,36,23,.16)}
+  .card .v{font-size:19px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+  .card .v small{font-size:11px;font-weight:600;opacity:.7}
+  .card .k{font-size:11px;opacity:.7;letter-spacing:.14em;margin-top:2px}
+  .poster-foot{position:absolute;left:0;right:0;bottom:96px;text-align:center;font-size:10px;letter-spacing:.22em;opacity:.55;pointer-events:none}
+  .caption{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+  /* ---------- controls ---------- */
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+  .panel + .panel{margin-top:16px}
+  .panel h2{margin:0 0 12px;font-size:16px}
+  .panel h2 .dot{color:var(--accent)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{
+    appearance:none;border:1px solid var(--border);background:var(--panel2);color:var(--muted);
+    padding:11px 8px;border-radius:12px;font-size:15px;cursor:pointer;font-family:inherit;
+  }
+  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#241703;font-weight:700}
+  .seg button:focus-visible,.btn:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .field{margin-top:18px}
+  .field label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px}
+  .field label output{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent);height:32px;margin:0}
+  .btn{
+    appearance:none;width:100%;margin-top:16px;padding:12px;border-radius:12px;border:1px solid var(--accent2);
+    background:transparent;color:var(--accent2);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .btn:active{transform:translateY(1px)}
+  .hint{color:var(--muted);font-size:12px;margin:10px 0 0}
+  /* ---------- commands ---------- */
+  .cmd{margin-top:12px}
+  .cmd:first-of-type{margin-top:0}
+  .cmd-label{font-size:13px;color:var(--muted);margin-bottom:5px}
+  .cmd-row{display:flex;gap:8px}
+  .cmd-row code{
+    flex:1;min-width:0;overflow-x:auto;white-space:nowrap;background:var(--code);border:1px solid var(--border);
+    border-radius:10px;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13px;color:#c8f7e8;
+  }
+  .copy{
+    flex:0 0 auto;appearance:none;border:1px solid var(--border);background:var(--panel2);color:var(--text);
+    border-radius:10px;padding:0 16px;font-size:14px;cursor:pointer;font-family:inherit;min-height:44px;
+  }
+  .copy:active{transform:translateY(1px)}
+  .steps{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
+  .steps li{margin:6px 0}
+  .steps b{color:var(--text)}
+  footer{margin-top:30px;text-align:center;color:var(--muted);font-size:13px}
+  footer .repo{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text)}
+  @media (prefers-reduced-motion:reduce){.poster{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">离线演示 · 单文件</span>
+    <h1>route<span class="accent">poster</span></h1>
+    <p class="sub">把一条 GPX 轨迹，做成一张竖屏海报：路线描边、海拔剖面、数据卡，一眼看完这趟旅程。</p>
+    <p class="notice">本页为 JS 近似预览，样本为合成轨迹（非真实 GPX）；正式产物请以 CLI 生成结果为准。</p>
+  </header>
+
+  <main class="layout">
+    <section class="poster-shell" aria-label="海报预览">
+      <div class="poster night" id="poster">
+        <canvas id="posterCanvas" aria-label="合成轨迹路线与海拔剖面动画预览"></canvas>
+        <div class="poster-head">
+          <div class="poster-kicker">ROUTE POSTER</div>
+          <div class="poster-title" id="posterTitle">云端山脊线</div>
+          <div class="poster-meta" id="posterMeta">合成轨迹 · 演示样本</div>
+        </div>
+        <div class="poster-foot">SYNTHETIC TRACK · JS PREVIEW</div>
+        <div class="poster-cards">
+          <div class="card"><div class="v"><span id="statDistance">–</span> <small>km</small></div><div class="k">距离</div></div>
+          <div class="card"><div class="v"><span id="statAscent">–</span> <small>m</small></div><div class="k">累计爬升</div></div>
+          <div class="card"><div class="v"><span id="statTime">–</span></div><div class="k">预计用时</div></div>
+        </div>
+      </div>
+      <p class="caption">竖屏 9:16 预览 · 路线描边与海拔剖面同步动画</p>
+    </section>
+
+    <section aria-label="控制与命令">
+      <div class="panel">
+        <h2><span class="dot">●</span> 主题与参数</h2>
+        <div class="seg" role="group" aria-label="海报主题">
+          <button type="button" id="themeNight" aria-pressed="true">🌙 夜幕 night</button>
+          <button type="button" id="themePaper" aria-pressed="false">📄 纸面 paper</button>
+        </div>
+        <div class="field">
+          <label for="seedRange">轨迹种子 <output id="seedOut" for="seedRange">7</output></label>
+          <input type="range" id="seedRange" min="1" max="99" step="1" value="7">
+        </div>
+        <div class="field">
+          <label for="distRange">目标距离 <output id="distOut" for="distRange">42 km</output></label>
+          <input type="range" id="distRange" min="5" max="100" step="1" value="42">
+        </div>
+        <button type="button" class="btn" id="replayBtn">↻ 重播描边动画</button>
+        <p class="hint">拖动滑杆即时重绘：种子决定路线形状与海拔起伏，距离决定数据卡与爬升量级。</p>
+      </div>
+
+      <div class="panel">
+        <h2><span class="dot">●</span> 用 CLI 生成正式海报</h2>
+        <div class="cmd">
+          <div class="cmd-label">1 · 查看用法</div>
+          <div class="cmd-row">
+            <code id="cmdHelp">routeposter --help</code>
+            <button type="button" class="copy" data-copy="cmdHelp">复制</button>
+          </div>
+        </div>
+        <div class="cmd">
+          <div class="cmd-label">2 · 夜幕主题渲染</div>
+          <div class="cmd-row">
+            <code id="cmdNight">routeposter track.gpx --theme night</code>
+            <button type="button" class="copy" data-copy="cmdNight">复制</button>
+          </div>
+        </div>
+        <div class="cmd">
+          <div class="cmd-label">3 · 纸面主题渲染</div>
+          <div class="cmd-row">
+            <code id="cmdPaper">routeposter track.gpx --theme paper</code>
+            <button type="button" class="copy" data-copy="cmdPaper">复制</button>
+          </div>
+        </div>
+        <p class="hint">把 <b>track.gpx</b> 换成你自己的 GPX 文件路径即可；命令为固定示例文本，不含任何用户输入拼接。</p>
+      </div>
+
+      <div class="panel">
+        <h2><span class="dot">●</span> 它是怎么工作的</h2>
+        <ol class="steps">
+          <li><b>读轨迹</b>：解析 GPX 的经纬度与海拔点列。</li>
+          <li><b>投影排版</b>：把路线等比放进竖屏画布，留出标题与数据卡位置。</li>
+          <li><b>画剖面</b>：按累计距离展开海拔曲线，与路线同色系呼应。</li>
+          <li><b>出图</b>：导出可直接分享的竖屏 SVG 海报（动画版与静态版）。</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>routeposter · GPX 竖屏海报</div>
+    <div class="repo">github.com/xiaoyuzhou21/routeposter</div>
+  </footer>
+</div>
+
+<script>
+"use strict";
+(function () {
+  var TITLES = ["云端山脊线", "雾岭环线", "河谷晨跑", "星夜穿越", "林海纵走", "海岸长线", "雪线之上", "峡谷回环"];
+  var THEMES = {
+    night: { route: "#ffb454", routeSoft: "rgba(255,180,84,0.22)", elev: "#5eead4",
+             elevFill: "rgba(94,234,212,0.20)", grid: "rgba(255,255,255,0.08)",
+             dot: "#ffffff", start: "#5eead4", end: "#ff7a7a", label: "rgba(238,241,255,0.65)" },
+    paper: { route: "#c05621", routeSoft: "rgba(192,86,33,0.16)", elev: "#2f6f5e",
+             elevFill: "rgba(47,111,94,0.18)", grid: "rgba(43,36,23,0.10)",
+             dot: "#2b2417", start: "#2f6f5e", end: "#b03030", label: "rgba(43,36,23,0.60)" }
+  };
+
+  var poster = document.getElementById("poster");
+  var canvas = document.getElementById("posterCanvas");
+  var ctx = canvas.getContext("2d");
+  var seedRange = document.getElementById("seedRange");
+  var distRange = document.getElementById("distRange");
+  var seedOut = document.getElementById("seedOut");
+  var distOut = document.getElementById("distOut");
+  var themeNightBtn = document.getElementById("themeNight");
+  var themePaperBtn = document.getElementById("themePaper");
+
+  var state = { theme: "night", seed: 7, distanceKm: 42, track: null, animStart: 0, raf: 0 };
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // 合成轨迹：闭合环线 + 多频扰动；海拔为平滑随机游走 + 主峰
+  function genTrack(seed) {
+    var rand = mulberry32(seed * 2654435761);
+    var N = 220;
+    var f1 = 2 + Math.floor(rand() * 3), f2 = 5 + Math.floor(rand() * 5), f3 = 11 + Math.floor(rand() * 8);
+    var p1 = rand() * 6.283, p2 = rand() * 6.283, p3 = rand() * 6.283;
+    var a1 = 0.16 + rand() * 0.14, a2 = 0.06 + rand() * 0.07, a3 = 0.02 + rand() * 0.03;
+    var squash = 0.72 + rand() * 0.35;
+    var pts = [], i, t, r;
+    for (i = 0; i < N; i++) {
+      t = (i / N) * Math.PI * 2;
+      r = 1 + a1 * Math.sin(f1 * t + p1) + a2 * Math.sin(f2 * t + p2) + a3 * Math.sin(f3 * t + p3);
+      pts.push({ x: Math.cos(t) * r, y: Math.sin(t) * r * squash, e: 0 });
+    }
+    var peakAt = 0.25 + rand() * 0.5, peakH = 0.65 + rand() * 0.35;
+    var walk = 0, raw = [];
+    for (i = 0; i < N; i++) {
+      walk += (rand() - 0.5) * 0.09;
+      walk *= 0.96;
+      var d = Math.abs(i / N - peakAt);
+      var peak = peakH * Math.exp(-(d * d) / 0.012);
+      raw.push(0.18 + peak + walk + 0.08 * Math.sin(i / N * 12.56 + p1));
+    }
+    // 平滑海拔（环形滑动平均）
+    for (i = 0; i < N; i++) {
+      var s = 0, k;
+      for (k = -4; k <= 4; k++) s += raw[(i + k + N) % N];
+      pts[i].e = Math.max(0.02, s / 9);
+    }
+    return pts;
+  }
+
+  function stats(track, distanceKm) {
+    var ascentUnit = 0, maxE = 0, i;
+    for (i = 0; i < track.length; i++) {
+      var cur = track[i].e, nxt = track[(i + 1) % track.length].e;
+      if (nxt > cur) ascentUnit += nxt - cur;
+      if (cur > maxE) maxE = cur;
+    }
+    var ascent = Math.round(ascentUnit * distanceKm * 26);
+    var hours = distanceKm / 9 + ascent / 900; // 粗略越野配速估算，仅演示
+    var h = Math.floor(hours), m = Math.round((hours - h) * 60);
+    if (m === 60) { h += 1; m = 0; }
+    return { ascent: ascent, maxE: maxE, time: h + "h" + (m < 10 ? "0" : "") + m + "m" };
+  }
+
+  function resize() {
+    var rect = poster.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+  }
+
+  function draw(progress) {
+    var W = canvas.width, H = canvas.height;
+    if (!W || !H || !state.track) return;
+    var th = THEMES[state.theme];
+    var track = state.track, N = track.length;
+    ctx.clearRect(0, 0, W, H);
+
+    // 路线区域：标题之下、海拔剖面之上
+    var padX = W * 0.11, top = H * 0.185, routeH = H * 0.47;
+    var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, i;
+    for (i = 0; i < N; i++) {
+      minX = Math.min(minX, track[i].x); maxX = Math.max(maxX, track[i].x);
+      minY = Math.min(minY, track[i].y); maxY = Math.max(maxY, track[i].y);
+    }
+    var scale = Math.min((W - padX * 2) / (maxX - minX), routeH / (maxY - minY));
+    var cx = W / 2 - ((minX + maxX) / 2) * scale;
+    var cy = top + routeH / 2 - ((minY + maxY) / 2) * scale;
+    function px(p) { return { x: cx + p.x * scale, y: cy + p.y * scale }; }
+
+    // 经纬网格（装饰）
+    ctx.strokeStyle = th.grid; ctx.lineWidth = 1;
+    var g;
+    for (g = 1; g < 6; g++) {
+      ctx.beginPath(); ctx.moveTo((W / 6) * g, top); ctx.lineTo((W / 6) * g, top + routeH); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padX * 0.5, top + (routeH / 6) * g); ctx.lineTo(W - padX * 0.5, top + (routeH / 6) * g); ctx.stroke();
+    }
+
+    var upto = Math.max(2, Math.floor(N * progress));
+    // 路线光晕 + 主描边
+    var pass, widths = [W * 0.022, W * 0.0085], colors = [th.routeSoft, th.route];
+    for (pass = 0; pass < 2; pass++) {
+      ctx.beginPath();
+      for (i = 0; i < upto; i++) {
+        var q = px(track[i]);
+        if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+      }
+      if (progress >= 1) ctx.closePath();
+      ctx.strokeStyle = colors[pass];
+      ctx.lineWidth = widths[pass];
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      ctx.stroke();
+    }
+    // 起终点与动画头部
+    var s0 = px(track[0]);
+    ctx.beginPath(); ctx.arc(s0.x, s0.y, W * 0.014, 0, 6.283); ctx.fillStyle = th.start; ctx.fill();
+    if (progress >= 1) {
+      ctx.beginPath(); ctx.arc(s0.x, s0.y, W * 0.026, 0, 6.283);
+      ctx.strokeStyle = th.end; ctx.lineWidth = W * 0.005; ctx.stroke();
+    } else {
+      var head = px(track[upto - 1]);
+      ctx.beginPath(); ctx.arc(head.x, head.y, W * 0.016, 0, 6.283); ctx.fillStyle = th.dot; ctx.fill();
+      ctx.beginPath(); ctx.arc(head.x, head.y, W * 0.03, 0, 6.283);
+      ctx.strokeStyle = th.route; ctx.lineWidth = W * 0.004; ctx.stroke();
+    }
+
+    // 海拔剖面
+    var eTop = H * 0.695, eH = H * 0.105, eLeft = padX, eRight = W - padX;
+    var maxE = 0;
+    for (i = 0; i < N; i++) maxE = Math.max(maxE, track[i].e);
+    function ex(i2) { return eLeft + (i2 / (N - 1)) * (eRight - eLeft); }
+    function ey(e) { return eTop + eH - (e / (maxE * 1.08)) * eH; }
+    ctx.beginPath();
+    ctx.moveTo(ex(0), eTop + eH);
+    for (i = 0; i < upto; i++) ctx.lineTo(ex(i), ey(track[i].e));
+    ctx.lineTo(ex(upto - 1), eTop + eH);
+    ctx.closePath(); ctx.fillStyle = th.elevFill; ctx.fill();
+    ctx.beginPath();
+    for (i = 0; i < upto; i++) {
+      if (i === 0) ctx.moveTo(ex(i), ey(track[i].e)); else ctx.lineTo(ex(i), ey(track[i].e));
+    }
+    ctx.strokeStyle = th.elev; ctx.lineWidth = W * 0.005; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.fillStyle = th.label;
+    ctx.font = "600 " + Math.round(W * 0.026) + "px system-ui, sans-serif";
+    ctx.fillText("海拔剖面", eLeft, eTop - H * 0.012);
+    var peakLabel = "最高 ≈ " + Math.round(600 + maxE * state.distanceKm * 22) + " m";
+    ctx.textAlign = "right";
+    ctx.fillText(peakLabel, eRight, eTop - H * 0.012);
+    ctx.textAlign = "left";
+  }
+
+  function animate() {
+    cancelAnimationFrame(state.raf);
+    if (reduceMotion) { draw(1); return; }
+    state.animStart = performance.now();
+    var DUR = 2400;
+    function frame(now) {
+      var t = Math.min(1, (now - state.animStart) / DUR);
+      var eased = 1 - Math.pow(1 - t, 3);
+      draw(eased);
+      if (t < 1) state.raf = requestAnimationFrame(frame);
+    }
+    state.raf = requestAnimationFrame(frame);
+  }
+
+  function refresh(animateIt) {
+    state.track = genTrack(state.seed);
+    var st = stats(state.track, state.distanceKm);
+    document.getElementById("posterTitle").textContent = TITLES[state.seed % TITLES.length];
+    document.getElementById("posterMeta").textContent =
+      "合成轨迹 · 种子 " + state.seed + " · " + (state.theme === "night" ? "夜幕" : "纸面") + "主题";
+    document.getElementById("statDistance").textContent = String(state.distanceKm);
+    document.getElementById("statAscent").textContent = st.ascent.toLocaleString("zh-CN");
+    document.getElementById("statTime").textContent = st.time;
+    seedOut.textContent = String(state.seed);
+    distOut.textContent = state.distanceKm + " km";
+    resize();
+    if (animateIt) animate(); else draw(1);
+  }
+
+  function setTheme(name) {
+    state.theme = name;
+    poster.classList.toggle("night", name === "night");
+    poster.classList.toggle("paper", name === "paper");
+    themeNightBtn.setAttribute("aria-pressed", name === "night" ? "true" : "false");
+    themePaperBtn.setAttribute("aria-pressed", name === "paper" ? "true" : "false");
+    refresh(true);
+  }
+
+  themeNightBtn.addEventListener("click", function () { setTheme("night"); });
+  themePaperBtn.addEventListener("click", function () { setTheme("paper"); });
+  seedRange.addEventListener("input", function () {
+    state.seed = parseInt(seedRange.value, 10) || 1;
+    refresh(true);
+  });
+  distRange.addEventListener("input", function () {
+    state.distanceKm = parseInt(distRange.value, 10) || 5;
+    refresh(false);
+  });
+  document.getElementById("replayBtn").addEventListener("click", animate);
+  window.addEventListener("resize", function () { resize(); draw(1); });
+
+  // 复制固定命令文本（取自页面内固定节点，不拼接任何输入）
+  var copyBtns = document.querySelectorAll("[data-copy]");
+  Array.prototype.forEach.call(copyBtns, function (btn) {
+    btn.addEventListener("click", function () {
+      var el = document.getElementById(btn.getAttribute("data-copy"));
+      if (!el) return;
+      var text = el.textContent.trim();
+      function done() {
+        btn.textContent = "已复制 ✓";
+        setTimeout(function () { btn.textContent = "复制"; }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+      } else { fallback(); }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch (err) { btn.textContent = "请长按复制"; }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  refresh(true);
+})();
+</script>
+</body>
+</html>
