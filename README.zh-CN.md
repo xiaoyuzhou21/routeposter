@@ -2,6 +2,11 @@
 
 # routeposter
 
+> 🧭 **统一入口**：这个小工具现在收在 [vetkit](https://github.com/xiaoyuzhou21/vetkit) 一个入口里
+> （一个二进制 + 一个 MCP 服务器 + 一个路由 Skill，全部工具清单与安装方法都在里面）。
+> 本仓保留、照常可用，维护降频为周巡检，修 bug 和真实反馈照样欢迎。
+> 主线在 [pipefit](https://github.com/xiaoyuzhou21/pipefit)，主推 [unpackvet](https://github.com/xiaoyuzhou21/unpackvet)。
+
 **把 GPX 轨迹变成可分享的竖屏海报** —— 一个零依赖的 Rust 命令行工具，将 GPX 路线渲染为 1080×1920 竖屏动画 SVG 海报、静态 SVG 与 JSON 摘要，并提供 MCP 与 SKILL 支持，方便 AI agent 调用。
 
 ```bash
