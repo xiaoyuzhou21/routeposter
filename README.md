@@ -156,3 +156,8 @@ routeposter 是一个小型、单用途、对 agent 友好的 Rust 工具家族�
 ## 许可证
 
 MIT。见 [LICENSE](LICENSE)。版本历史见 [CHANGELOG.md](CHANGELOG.md)。
+
+## MCP Registry
+
+- MCP Registry name: `mcp-name: io.github.xiaoyuzhou21/routeposter`
+- 作为 MCP 服务器运行 / Run as an MCP server (stdio): `routeposter mcp`
