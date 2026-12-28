@@ -11,6 +11,9 @@ routeposter run.gpx --lang zh --json
 
 ![夜色主题路线海报示例](docs/poster-night.svg)
 
+
+**不想用命令行？** 有[桌面 App](https://github.com/xiaoyuzhou21/routeposter/releases/tag/app-v0.1.4)：把 GPX 拖进来生成海报并预览（macOS 双架构 .dmg / Windows setup.exe / Linux .deb 与 AppImage，未签名，首次打开方式见 Release 说明）。下面的 tar.gz/zip 是命令行版，给终端和 AI agent 用。
+
 ## 它能做什么
 
 - **竖屏动画海报**：把你的路线渲染到 1080×1920（9:16）画布上，输出动画 SVG——为手机屏幕与竖屏信息流而设。

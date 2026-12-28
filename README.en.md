@@ -11,6 +11,9 @@ routeposter run.gpx --json
 
 ![Night-theme route poster example](docs/poster-night.svg)
 
+
+**No command line?** Grab the [desktop app](https://github.com/xiaoyuzhou21/routeposter/releases/tag/app-v0.1.4): drop a GPX in, get a poster with preview (macOS .dmg for both archs / Windows setup.exe / Linux .deb + AppImage, unsigned — see release notes for first-open steps). The tar.gz/zip below is the CLI build for terminals and AI agents.
+
 ## What it does
 
 - **Vertical animated poster**: renders your route on a 1080×1920 (9:16) canvas as an animated SVG — sized for phone screens and vertical feeds.
