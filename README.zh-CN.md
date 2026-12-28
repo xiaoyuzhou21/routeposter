@@ -55,6 +55,8 @@ cd routeposter
 cargo build --release
 ```
 
+有 Rust 工具链也可以从 [crates.io](https://crates.io/crates/routeposter) 装：`cargo install routeposter`。
+
 二进制体积：**534,944 字节**（Linux x86_64 release，strip 后实测）——零依赖、无网络。
 
 ## 用法

@@ -55,6 +55,8 @@ cd routeposter
 cargo build --release
 ```
 
+With a Rust toolchain, install from [crates.io](https://crates.io/crates/routeposter): `cargo install routeposter`.
+
 Binary size: **534,944 bytes** (Linux x86_64 release, stripped, measured) — zero dependencies, no network.
 
 ## Usage
