@@ -4,6 +4,16 @@ All notable changes to routeposter are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- 海报标题按显示宽度排版：中文等全角字按 1 em 估算，自动缩小字号
+  适配 920 px 页眉宽度，过长才省略号截断；此前只按字符数定字号，
+  16 个汉字会以 66 px 溢出 1080 px 海报。/ Poster title layout is
+  now width-aware (full-width glyphs count 1 em): the font shrinks
+  to fit the 920 px header and only over-long titles ellipsize;
+  previously a 16-glyph CJK title rendered at 66 px and overflowed
+  the 1080 px poster.
+
 ## [0.1.4] - 2026-12-28
 
 - 中文界面补齐：`--lang zh|en`（任意位置，含 `--help` 旁）显式优先，

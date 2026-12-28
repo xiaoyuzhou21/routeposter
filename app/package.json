@@ -1,0 +1,14 @@
+{
+  "name": "routeposter-app",
+  "version": "0.1.4",
+  "private": true,
+  "description": "routeposter 桌面 App（Tauri v2）。前端纯 HTML/CSS/JS 无构建步骤，此文件只用来拿 Tauri CLI。",
+  "scripts": {
+    "build": "tauri build",
+    "dev": "tauri dev",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

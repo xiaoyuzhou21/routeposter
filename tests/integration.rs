@@ -1022,3 +1022,68 @@ fn imperial_units_convert_poster_but_manifest_stats_stay_metric() {
     assert!(routeposter::render::Units::parse("imperial").is_ok());
     assert!(routeposter::render::Units::parse("yards").is_err());
 }
+
+#[test]
+fn cjk_title_shrinks_to_fit_poster_width() {
+    // Regression: title size used to depend on character count only,
+    // so 18 full-width glyphs rendered at 66 px (~1188 px wide) and
+    // overflowed the 1080 px poster. Width-aware layout must shrink
+    // the font instead of truncating a title that fits smaller.
+    let title = "清晨沿江骑行到山顶看日出全程记录"; // 16 full-width glyphs
+    assert_eq!(title.chars().count(), 16);
+    let opts = Options {
+        title: Some(title.to_string()),
+        ..Options::default()
+    };
+    let g = generate(
+        "t.gpx",
+        equator(11, true, false).as_bytes(),
+        &opts,
+        "a.svg",
+        "b.svg",
+    )
+    .unwrap();
+    // 16 em fits at 54 px (864 px <= 920) but not at 60 px (960 px).
+    assert!(
+        g.animated_svg
+            .contains("font-size=\"54\" font-weight=\"700\""),
+        "CJK title must shrink to fit, svg header: {:.400}",
+        g.animated_svg
+    );
+    assert!(g.animated_svg.contains(title), "title must not truncate");
+
+    // A title too long even at the smallest size truncates with an
+    // ellipsis in the header, while <title> keeps the full text.
+    let long = "这是一条非常非常长的中文路线标题用来测试海报页眉的截断行为是否正确工作";
+    let opts = Options {
+        title: Some(long.to_string()),
+        ..Options::default()
+    };
+    let g = generate(
+        "t.gpx",
+        equator(11, true, false).as_bytes(),
+        &opts,
+        "a.svg",
+        "b.svg",
+    )
+    .unwrap();
+    assert!(g.animated_svg.contains(&format!("<title>{long}</title>")));
+    assert!(g.animated_svg.contains("…</text>"), "header must ellipsize");
+
+    // Short Latin titles keep the large display size.
+    let opts = Options {
+        title: Some("Morning Run".to_string()),
+        ..Options::default()
+    };
+    let g = generate(
+        "t.gpx",
+        equator(11, true, false).as_bytes(),
+        &opts,
+        "a.svg",
+        "b.svg",
+    )
+    .unwrap();
+    assert!(g
+        .animated_svg
+        .contains("font-size=\"66\" font-weight=\"700\""));
+}

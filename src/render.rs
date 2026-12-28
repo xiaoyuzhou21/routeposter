@@ -340,14 +340,70 @@ fn fmt_pace(s_per_km: f64) -> String {
     format!("{}:{:02}", s / 60, s % 60)
 }
 
-fn truncate_title(title: &str) -> String {
-    if title.chars().count() <= 42 {
-        title.to_string()
-    } else {
-        let mut s: String = title.chars().take(41).collect();
-        s.push('…');
-        s
+/// Rough advance width of one character, in em, for the poster font
+/// stack. Character count alone overflows the poster for CJK titles:
+/// 18 full-width glyphs at the old 66 px size span ~1188 px on a
+/// 1080 px poster. Full-width ranges count 1 em, combining marks 0,
+/// and Latin text uses a conservative average (bold face).
+fn char_width_em(c: char) -> f64 {
+    let cp = c as u32;
+    match cp {
+        // Combining diacritical marks: no advance of their own.
+        0x0300..=0x036F => 0.0,
+        // CJK, kana, hangul, full-width forms, emoji presentation.
+        0x1100..=0x115F
+        | 0x2E80..=0x303E
+        | 0x3041..=0x33FF
+        | 0x3400..=0x4DBF
+        | 0x4E00..=0x9FFF
+        | 0xA000..=0xA4CF
+        | 0xAC00..=0xD7A3
+        | 0xF900..=0xFAFF
+        | 0xFE30..=0xFE6F
+        | 0xFF00..=0xFF60
+        | 0xFFE0..=0xFFE6
+        | 0x1F300..=0x1FAFF
+        | 0x20000..=0x3FFFD => 1.0,
+        _ if c == ' ' => 0.32,
+        _ if matches!(
+            c,
+            'i' | 'l' | 'j' | '.' | ',' | ':' | ';' | '\'' | '!' | '|' | '…'
+        ) =>
+        {
+            0.32
+        }
+        _ if c.is_ascii_uppercase() || c.is_ascii_digit() => 0.64,
+        _ if c.is_ascii() => 0.56,
+        _ => 0.60,
     }
+}
+
+/// Pick the largest title size whose estimated width fits the header
+/// (x=80, right margin 80 → 920 px); truncate with an ellipsis only
+/// when even the smallest size cannot fit the whole title.
+fn title_layout(title: &str) -> (String, u32) {
+    const MAX_W: f64 = 920.0;
+    const SIZES: [u32; 7] = [66, 60, 54, 48, 44, 40, 36];
+    let width_em: f64 = title.chars().map(char_width_em).sum();
+    for size in SIZES {
+        if width_em * f64::from(size) <= MAX_W {
+            return (title.to_string(), size);
+        }
+    }
+    let size = SIZES[SIZES.len() - 1];
+    let budget = MAX_W / f64::from(size) - char_width_em('…');
+    let mut used = 0.0;
+    let mut s = String::new();
+    for c in title.chars() {
+        let w = char_width_em(c);
+        if used + w > budget {
+            break;
+        }
+        used += w;
+        s.push(c);
+    }
+    s.push('…');
+    (s, size)
 }
 
 pub fn render_svg(
@@ -365,12 +421,7 @@ pub fn render_svg(
     let (view, proj) = make_view(&processed.simplified);
     let to_px = projector(&processed.trimmed, &view);
     let path_d = route_path(&processed.simplified, &proj, &view);
-    let display_title = truncate_title(title);
-    let title_size = match display_title.chars().count() {
-        0..=18 => 66,
-        19..=28 => 54,
-        _ => 44,
-    };
+    let (display_title, title_size) = title_layout(title);
     let draw_frac = 0.85_f64;
 
     // The poster must only claim a privacy trim that actually
