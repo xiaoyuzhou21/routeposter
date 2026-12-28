@@ -27,10 +27,6 @@ concurrency:
   group: app-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
-concurrency:
-  group: app-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
     name: ${{ matrix.target }}
