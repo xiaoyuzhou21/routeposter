@@ -1,9 +1,9 @@
 [package]
 name = "routeposter"
-version = "0.1.3"
+version = "0.1.4"
 edition = "2021"
 license = "MIT"
-description = "Offline GPX track to vertical animated SVG route poster (zero dependencies)"
+description = "GPX 轨迹生成竖屏动画 SVG 路线海报（离线、零依赖、中文界面）/ Offline GPX track to vertical animated SVG route poster (zero dependencies)"
 rust-version = "1.85"
 readme = "README.md"
 repository = "https://github.com/xiaoyuzhou21/routeposter"

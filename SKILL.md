@@ -1,6 +1,6 @@
 ---
 name: routeposter
-description: Turn a GPX track into a 1080x1920 vertical animated SVG route poster (plus static SVG and JSON manifest), offline, with start/finish privacy trimming. Use when an agent needs a shareable route poster from a GPX file without map tiles or network access.
+description: 把 GPX 轨迹做成 1080x1920 竖屏动画 SVG 路线海报（--lang zh 中文界面与海报标签，默认跟随 locale）。Turn a GPX track into a 1080x1920 vertical animated SVG route poster (plus static SVG and JSON manifest), offline, with start/finish privacy trimming. Use when an agent needs a shareable route poster from a GPX file without map tiles or network access.
 ---
 
 # routeposter
@@ -12,7 +12,7 @@ Zero-dependency Rust CLI + MCP server. GPX in, vertical poster out.
 ```sh
 routeposter <input.gpx> [-o poster.svg] [--static poster-static.svg] \
     [--title T] [--theme night|paper|dawn] [--units metric|imperial] \
-    [--trim-m 500] [--duration 12] [--json]
+    [--trim-m 500] [--duration 12] [--json] [--lang zh|en]
 routeposter themes
 routeposter mcp
 ```

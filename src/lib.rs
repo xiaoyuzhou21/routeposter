@@ -7,6 +7,7 @@
 
 pub mod cli;
 pub mod gpx;
+pub mod i18n;
 pub mod json;
 pub mod manifest;
 pub mod mcp;
@@ -44,6 +45,9 @@ pub type Result<T> = std::result::Result<T, Error>;
 #[derive(Debug, Clone)]
 pub struct Options {
     pub title: Option<String>,
+    /// Poster label + interface language (default English; the CLI
+    /// resolves `--lang`/locale into this).
+    pub lang: i18n::Lang,
     pub theme: render::Theme,
     pub units: render::Units,
     pub trim_m: f64,
@@ -54,6 +58,7 @@ impl Default for Options {
     fn default() -> Self {
         Options {
             title: None,
+            lang: i18n::Lang::En,
             theme: render::Theme::Night,
             units: render::Units::Metric,
             trim_m: 500.0,
@@ -216,6 +221,7 @@ pub fn generate(
         opts.units,
         opts.duration_s,
         true,
+        opts.lang,
     );
     let static_svg = render::render_svg(
         &processed,
@@ -224,6 +230,7 @@ pub fn generate(
         opts.units,
         opts.duration_s,
         false,
+        opts.lang,
     );
     let manifest = manifest::build(
         source_file_name,

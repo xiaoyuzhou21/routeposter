@@ -1,53 +1,53 @@
-[English](README.md) | [简体中文](README.zh-CN.md)
+**🌐 语言 / Language：简体中文 · [English](README.en.md)**
 
 # routeposter
 
-**Turn a GPX track into a shareable vertical poster** — a zero-dependency Rust CLI that renders a GPX route as a 1080×1920 animated SVG poster, a static SVG, and a JSON summary, with MCP and SKILL support for AI agents.
+**把 GPX 轨迹变成可分享的竖屏海报** —— 一个零依赖的 Rust 命令行工具，将 GPX 路线渲染为 1080×1920 竖屏动画 SVG 海报、静态 SVG 与 JSON 摘要，并提供 MCP 与 SKILL 支持，方便 AI agent 调用。
 
 ```bash
-routeposter run.gpx --json
-# writes run.poster.svg (animated) and run.poster-static.svg (static)
+routeposter run.gpx --lang zh --json
+# 写出 run.poster.svg（动画版）与 run.poster-static.svg（静态版）
 ```
 
-![Night-theme route poster example](docs/poster-night.svg)
+![夜色主题路线海报示例](docs/poster-night.svg)
 
-## What it does
+## 它能做什么
 
-- **Vertical animated poster**: renders your route on a 1080×1920 (9:16) canvas as an animated SVG — sized for phone screens and vertical feeds.
-- **Static SVG too**: every run also writes a static version (`run.poster-static.svg` for input `run.gpx`) for places that do not animate SVG, or where you want a still image.
-- **Privacy trim by default**: the first 500 m and the last 500 m of the track are trimmed before rendering, so the poster does not start or end exactly at your door. This reduces exposure; it is not a guarantee of anonymity — check the poster before sharing it, since a route's shape can still be recognisable.
-- **Three themes**: `night` (dark navy), `paper` (light) and `dawn` (plum sunrise).
-- **Metric or imperial display**: `--units imperial` prints miles, min/mile pace and feet (distance markers and scale bar included); the JSON manifest statistics stay metric either way.
-- **JSON summary**: with `--json`, a machine-readable summary of the run is printed for scripts and agents.
-- **Agent-ready**: ships with MCP support and a `SKILL.md`, so AI agents can generate posters as a tool call instead of shelling out blindly.
-- **Zero-dependency single binary**: a single Rust binary. No runtime, no map tiles to download, no network access needed.
+- **竖屏动画海报**：把你的路线渲染到 1080×1920（9:16）画布上，输出动画 SVG——为手机屏幕与竖屏信息流而设。
+- **同时给出静态 SVG**：每次运行还会写出一份静态版（输入 `run.gpx` 时为 `run.poster-static.svg`），供不支持 SVG 动画的平台使用，或在你只想要一张静图时使用。
+- **默认隐私裁切**：渲染前会裁掉轨迹开头 500 米与结尾 500 米，海报不会正好从你家门口开始或结束。这能降低暴露风险，但不保证匿名——分享前请先检查海报，路线形状本身仍可能被认出来。
+- **三种主题**：`night`（深海军蓝）、`paper`（浅色纸面）与 `dawn`（李子色晨光）。
+- **公制/英制显示**：`--units imperial` 时海报打印英里、分钟/英里配速与英尺（距离标记与比例尺一并切换）；JSON 摘要里的统计始终是公制。
+- **JSON 摘要**：加上 `--json` 后，会输出本次运行的机器可读摘要，方便脚本和 agent 解析。
+- **为 agent 而备**：内置 MCP 支持并附带 `SKILL.md`，AI agent 可以把生成海报当作一次工具调用，而不是盲目拼命令行。
+- **零依赖单二进制**：单个 Rust 二进制文件，无需运行时、无需下载地图瓦片、无需联网。
 
-## Install
+## 安装
 
-Download a prebuilt binary from the [Releases](https://github.com/xiaoyuzhou21/routeposter/releases) page (current version: **v0.1.2**). The v0.1.2 release assets are:
+从 [Releases](https://github.com/xiaoyuzhou21/routeposter/releases) 页面下载预编译二进制（当前版本：**v0.1.4**）。v0.1.4 的发布资产如下：
 
-| Platform | Asset |
+| 平台 | 资产文件 |
 | --- | --- |
-| Linux (x86_64) | `routeposter-v0.1.2-linux-x86_64.tar.gz` |
-| Linux (arm64) | `routeposter-v0.1.2-linux-arm64.tar.gz` |
-| macOS (Apple Silicon, arm64) | `routeposter-v0.1.2-macos-arm64.tar.gz` |
-| macOS (Intel, x86_64) | `routeposter-v0.1.2-macos-x86_64.tar.gz` |
-| Windows (x86_64) | `routeposter-v0.1.2-windows-x86_64.zip` |
-| Offline demo page | `routeposter-demo.html` |
-| Checksums | `SHA256SUMS.txt` |
+| Linux（x86_64） | `routeposter-v0.1.4-linux-x86_64.tar.gz` |
+| Linux（arm64） | `routeposter-v0.1.4-linux-arm64.tar.gz` |
+| macOS（Apple Silicon，arm64） | `routeposter-v0.1.4-macos-arm64.tar.gz` |
+| macOS（Intel，x86_64） | `routeposter-v0.1.4-macos-x86_64.tar.gz` |
+| Windows（x86_64） | `routeposter-v0.1.4-windows-x86_64.zip` |
+| 离线演示页 | `routeposter-demo.html` |
+| 校验和 | `SHA256SUMS.txt` |
 
-Each archive contains a folder (for example `routeposter-v0.1.2-linux-x86_64/`) holding the `routeposter` binary (`routeposter.exe` on Windows) plus LICENSE and the READMEs. On Linux/macOS:
+每个压缩包内含一个同名文件夹（例如 `routeposter-v0.1.4-linux-x86_64/`），里面是 `routeposter` 二进制（Windows 为 `routeposter.exe`）及 LICENSE 与两份 README。Linux/macOS 上：
 
 ```bash
-tar -xzf routeposter-v0.1.2-linux-x86_64.tar.gz
-cd routeposter-v0.1.2-linux-x86_64
+tar -xzf routeposter-v0.1.4-linux-x86_64.tar.gz
+cd routeposter-v0.1.4-linux-x86_64
 chmod +x ./routeposter
 ./routeposter --version
 ```
 
-(Use your platform's archive and folder names.) On Windows, unzip `routeposter-v0.1.2-windows-x86_64.zip` and run `routeposter.exe` inside the extracted folder. Verify downloads against `SHA256SUMS.txt` with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`) in the folder containing the downloaded assets. `routeposter-demo.html` is a single-file offline demo page — open it in a browser, no install needed.
+（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `routeposter-v0.1.4-windows-x86_64.zip`，运行解压文件夹内的 `routeposter.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`routeposter-demo.html` 是单文件的离线演示页，用浏览器打开即可，无需安装。
 
-Or build from source with a Rust toolchain:
+也可以用 Rust 工具链从源码构建：
 
 ```bash
 git clone https://github.com/xiaoyuzhou21/routeposter.git
@@ -55,103 +55,104 @@ cd routeposter
 cargo build --release
 ```
 
-With a Rust toolchain, install from [crates.io](https://crates.io/crates/routeposter): `cargo install routeposter`.
+有 Rust 工具链也可以从 [crates.io](https://crates.io/crates/routeposter) 装：`cargo install routeposter`。
 
-Binary size: **534,944 bytes** (Linux x86_64 release, stripped, measured) — zero dependencies, no network.
+二进制体积：**534,944 字节**（Linux x86_64 release，strip 后实测）——零依赖、无网络。
 
-## Usage
+## 用法
 
 ```bash
-# Animated + static poster from a GPX file, with JSON summary
+# 从 GPX 文件生成动画 + 静态海报，并输出 JSON 摘要
 routeposter run.gpx --json
 
-# Light "paper" theme instead of the dark "night" theme
+# 使用浅色的 paper 主题（代替深色的 night 主题）
 routeposter run.gpx --theme paper
 
-# Explicit dark theme
+# 显式指定深色主题
 routeposter run.gpx --theme night --json
 
-# Plum-sunrise "dawn" theme
+# 李子色晨光 dawn 主题
 routeposter run.gpx --theme dawn
 
-# Imperial poster units (mi, min/mi pace, ft)
+# 英制海报单位（mi、分钟/mi 配速、ft）
 routeposter run.gpx --units imperial
 ```
 
-By default, `routeposter run.gpx` writes two files next to the input naming scheme: `run.poster.svg` (the 1080×1920 animated poster) and `run.poster-static.svg` (the static version). The first and last 500 m of the track are trimmed for privacy before rendering. Add `--json` to print the machine-readable summary of the run to stdout instead of a human summary.
+默认情况下，`routeposter run.gpx` 会按输入文件名写出两个文件：`run.poster.svg`（1080×1920 动画海报）与 `run.poster-static.svg`（静态版）。渲染前会为隐私裁掉轨迹开头与结尾各 500 米。加上 `--json` 可把本次运行的机器可读摘要输出到 stdout（代替文字摘要）。
 
-| Option | Meaning | Default |
+| 选项 | 含义 | 默认值 |
 | --- | --- | --- |
-| `<file.gpx>` | Input GPX track file (positional) | required |
-| `-o, --output <path>` | Animated poster SVG path | input path with its suffix replaced by `.poster.svg` (e.g. `run.gpx` → `run.poster.svg`) |
-| `--static <path>` | Static poster SVG path | input path with its suffix replaced by `.poster-static.svg` (e.g. `run.gpx` → `run.poster-static.svg`) |
-| `--title <text>` | Poster title | track/metadata name, else the file name |
-| `--theme <name>` | Poster theme: `night`, `paper` or `dawn` | `night` |
-| `--units <name>` | Poster display units: `metric` (km, min/km, m) or `imperial` (mi, min/mi, ft); manifest statistics stay metric | `metric` |
-| `--trim-m <metres>` | Privacy trim from **both** the start and the finish | `500` |
-| `--duration <secs>` | Animation loop duration in seconds (range 1–120) | `12` |
-| `--json` | Print the JSON summary to stdout (nothing else) | off |
-| `themes` | Subcommand: list the available themes (`night`, `paper`, `dawn`) and exit | — |
-| `mcp` | Subcommand: serve MCP over stdio (see [MCP](#mcp) below) | — |
-| `-h, --help` | Print the help text and exit | — |
-| `-V, --version` | Print the version and exit | — |
+| `<file.gpx>` | 输入的 GPX 轨迹文件（位置参数） | 必填 |
+| `-o, --output <path>` | 动画版海报 SVG 的输出路径 | 输入路径后缀替换为 `.poster.svg`（如 `run.gpx` → `run.poster.svg`） |
+| `--static <path>` | 静态版海报 SVG 的输出路径 | 输入路径后缀替换为 `.poster-static.svg`（如 `run.gpx` → `run.poster-static.svg`） |
+| `--title <text>` | 海报标题 | 轨迹／元数据名称，否则用文件名 |
+| `--theme <name>` | 海报主题：`night`、`paper` 或 `dawn` | `night` |
+| `--units <name>` | 海报显示单位：`metric`（km、分钟/km、m）或 `imperial`（mi、分钟/mi、ft）；摘要统计始终公制 | `metric` |
+| `--trim-m <metres>` | 隐私裁切米数，开头与结尾**各**裁这么多 | `500` |
+| `--duration <secs>` | 动画循环时长（秒，范围 1–120） | `12` |
+| `--json` | 把 JSON 摘要输出到 stdout（不输出其他内容） | 关闭 |
+| `--lang <zh\|en>` | 界面与海报标签语言（任意位置，含 `--help` 旁） | 跟随 locale（`LC_ALL` > `LC_MESSAGES` > `LANG`，含 `zh` 用中文） |
+| `themes` | 子命令：列出可用主题（`night`、`paper`、`dawn`）并退出 | — |
+| `mcp` | 子命令：通过 stdio 提供 MCP 服务（见下文 [MCP](#mcp)） | — |
+| `-h, --help` | 输出帮助并退出 | — |
+| `-V, --version` | 输出版本号并退出 | — |
 
-Run `routeposter --help` for the authoritative option list of your build.
+你所用构建的确切选项列表，以 `routeposter --help` 为准。
 
-## Themes
+## 主题
 
-| Theme | Mood |
+| 主题 | 氛围 |
 | --- | --- |
-| `night` | Dark background, glowing route line — made for night runs and dark feeds |
-| `paper` | Light, paper-like background with dark ink — made for print-like, minimal shares |
-| `dawn` | Plum sunrise background, coral route, gold accents — made for early-morning runs |
+| `night` | 深色背景、发光的路线——为夜跑与深色信息流而设 |
+| `paper` | 浅色纸面背景、深色墨迹——为偏印刷感、极简的分享而设 |
+| `dawn` | 李子色晨光背景、珊瑚色路线、金色点缀——为清晨出发的跑步而设 |
 
-## Privacy trim
+## 隐私裁切
 
-Routes usually start and end at home, work, or a regular meeting point. By default routeposter trims 500 m from the start and 500 m from the end of the track before drawing anything, so the shared poster does not pinpoint those places. Treat this as a safety margin, not a promise: a distinctive loop, a rare trailhead, or the remaining route shape may still identify where you were. Always look at the finished poster before posting it.
+路线通常从家、公司或固定的集合点出发并回到那里。routeposter 默认在绘制前裁掉轨迹开头 500 米与结尾 500 米，让分享出去的海报不精确定位这些地点。请把这当作一道安全余量，而不是承诺：形状独特的环线、少见的登山口，或剩余路线的整体形状，仍可能暴露你去过哪里。发布前务必先看一遍成品海报。
 
 ## MCP
 
-routeposter can be used as an MCP (Model Context Protocol) server, exposing poster generation as a tool that MCP-capable agents and editors can call directly. Start it with `routeposter mcp` (stdio JSON-RPC); the tool is `route_poster`. It returns the JSON summary of what was generated, so an agent can create a poster and immediately know where the animated and static SVGs landed.
+routeposter 可以作为 MCP（Model Context Protocol）服务器使用，把海报生成暴露为一个工具，供支持 MCP 的 agent 与编辑器直接调用。用 `routeposter mcp` 启动（stdio JSON-RPC），工具名为 `route_poster`。它返回所生成内容的 JSON 摘要，agent 生成海报后立刻知道动画版与静态版 SVG 落在哪里。
 
-The complete `route_poster` input (only `input_path` is required; unknown fields are rejected):
+`route_poster` 的完整输入如下（仅 `input_path` 必填；未知字段会被拒绝）：
 
-| Field | Type | Meaning | Default |
+| 字段 | 类型 | 含义 | 默认值 |
 | --- | --- | --- | --- |
-| `input_path` | string | Path to the input `.gpx` file | required |
-| `output_path` | string | Animated poster `.svg` path | input path with its suffix replaced by `.poster.svg` |
-| `static_path` | string | Static poster `.svg` path | input path with its suffix replaced by `.poster-static.svg` |
-| `title` | string | Poster title | track/metadata name, else the file name |
-| `trim_m` | number | Privacy trim in metres from both ends (range 0–100000) | `500` |
-| `duration_s` | number | Animation loop duration in seconds (range 1–120) | `12` |
-| `theme` | string | Poster theme: `night`, `paper` or `dawn` | `night` |
-| `units` | string | Poster display units: `metric` or `imperial` | `metric` |
+| `input_path` | string | 输入 `.gpx` 文件的路径 | 必填 |
+| `output_path` | string | 动画版海报 `.svg` 的输出路径 | 输入路径后缀替换为 `.poster.svg` |
+| `static_path` | string | 静态版海报 `.svg` 的输出路径 | 输入路径后缀替换为 `.poster-static.svg` |
+| `title` | string | 海报标题 | 轨迹／元数据名称，否则用文件名 |
+| `trim_m` | number | 隐私裁切米数，开头与结尾各裁这么多（范围 0–100000） | `500` |
+| `duration_s` | number | 动画循环时长（秒，范围 1–120） | `12` |
+| `theme` | string | 海报主题：`night`、`paper` 或 `dawn` | `night` |
+| `units` | string | 海报显示单位：`metric` 或 `imperial` | `metric` |
 
 ## SKILL
 
-The repository ships a [`SKILL.md`](SKILL.md) describing how an AI agent should use routeposter: when to reach for it, the exact command shape, the theme choices, the privacy-trim default, and how to read the JSON summary to verify the result. Point your agent framework at the skill file, or copy it into your agent's skills directory.
+仓库附带 [`SKILL.md`](SKILL.md)，说明 AI agent 应如何使用 routeposter：何时该用它、确切的命令形式、主题选择、隐私裁切的默认行为，以及如何读取 JSON 摘要来验收结果。把你的 agent 框架指向该 skill 文件，或将其复制到 agent 的 skills 目录即可。
 
-## What it does not do
+## 它不做什么
 
-Honest boundaries, up front:
+诚实边界，先说在前面：
 
-- **No basemap.** The poster draws your route on a styled background — there is no street map, satellite imagery, or map-tile layer underneath, and nothing is downloaded.
-- **No MP4 or GIF.** The animated output is an animated SVG, plus a static SVG. There is no video or GIF export; whether the animation plays depends on the viewer or platform you share it to, which is why the static version is always written alongside.
-- **GPX only.** Input is a GPX track file. Other formats (FIT, TCX, KML, …) are not read — export or convert to GPX first.
-- **Decorative contours, not real terrain.** Any contour-like lines on the poster are decoration for texture and mood. They are not surveyed topography and must not be used for navigation or terrain judgement.
-- **Elevation accuracy is not guaranteed.** Elevation figures and profiles come from whatever your GPX file recorded; GPS/barometric elevation is noisy, and routeposter does not correct it against a terrain model. Treat elevation numbers as approximate.
+- **无底图。** 海报把你的路线画在风格化背景上——底下没有街道地图、卫星影像或地图瓦片层，也不会下载任何东西。
+- **无 MP4、无 GIF。** 动画输出是动画 SVG，外加一份静态 SVG；没有视频或 GIF 导出。动画能否播放取决于你分享到的查看器或平台，这也是静态版总是同时写出的原因。
+- **只支持 GPX。** 输入是 GPX 轨迹文件；其他格式（FIT、TCX、KML 等）不会被读取——请先导出或转换为 GPX。
+- **装饰等高线，非真实地形。** 海报上任何类似等高线的线条都只是营造质感与氛围的装饰，不是实测地形，不得用于导航或地形判断。
+- **海拔精度不保证。** 海拔数字与剖面来自你的 GPX 文件本身的记录；GPS／气压海拔本身有噪声，routeposter 也不会用真实地形模型去校正它。海拔数字请当作近似值看待。
 
-## Part of a small Rust tool portfolio
+## 小型 Rust 工具组合的一员
 
-routeposter is one of a family of small, single-purpose, agent-friendly Rust tools:
+routeposter 是一个小型、单用途、对 agent 友好的 Rust 工具家族成员：
 
-- [pipefit](https://github.com/xiaoyuzhou21/pipefit) — scores how agent-friendly a CLI is
-- [enclofit](https://github.com/xiaoyuzhou21/enclofit) — parametric enclosure STL generation
-- [unpackvet](https://github.com/xiaoyuzhou21/unpackvet) — checks archives before extraction
-- [sendvet](https://github.com/xiaoyuzhou21/sendvet) — checks Office documents for leaks before sending
-- [allowvet](https://github.com/xiaoyuzhou21/allowvet) — audits agent allow-rules across Claude/Codex/Cursor
-- [dioramafit](https://github.com/xiaoyuzhou21/dioramafit) — seeded miniature island dioramas as GLB + PNG
+- [pipefit](https://github.com/xiaoyuzhou21/pipefit) —— 为 CLI 的 agent 友好度打分
+- [enclofit](https://github.com/xiaoyuzhou21/enclofit) —— 参数化外壳 STL 生成
+- [unpackvet](https://github.com/xiaoyuzhou21/unpackvet) —— 解压前检查压缩包
+- [sendvet](https://github.com/xiaoyuzhou21/sendvet) —— 发送前检查 Office 文档泄漏风险
+- [allowvet](https://github.com/xiaoyuzhou21/allowvet) —— 跨 Claude/Codex/Cursor 审计 agent 放行规则
+- [dioramafit](https://github.com/xiaoyuzhou21/dioramafit) —— 种子生成微缩岛屿景观，输出 GLB + PNG
 
-## License
+## 许可证
 
-MIT. See [LICENSE](LICENSE). Release history: [CHANGELOG.md](CHANGELOG.md).
+MIT。见 [LICENSE](LICENSE)。版本历史见 [CHANGELOG.md](CHANGELOG.md)。

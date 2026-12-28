@@ -8,6 +8,7 @@
 //! input) are ever written.
 
 use crate::cli::{default_outputs, generate_files};
+use crate::i18n::{localize, Lang};
 use crate::json::{self, Value};
 use crate::render::{Theme, Units};
 use crate::{Error, Options, Result, VERSION};
@@ -58,7 +59,7 @@ fn tool_schema() -> Value {
         (
             "description",
             Value::Str(
-                "Turn a GPX track into a 1080x1920 vertical animated SVG route poster plus a static SVG. \
+                "把 GPX 轨迹做成 1080x1920 竖屏动画 SVG 路线海报 + 静态 SVG（lang=\"zh\" 时海报标签与错误信息为中文）。Turn a GPX track into a 1080x1920 vertical animated SVG route poster plus a static SVG. \
                  Start and finish are privacy-trimmed (default 500 m each; trim_m 0 renders the full \
                  route, labelled untrimmed) before rendering; statistics use \
                  the full cleaned track. Fully offline, no map tiles. Returns the JSON manifest (never raw \
@@ -82,6 +83,7 @@ fn tool_schema() -> Value {
                         ("duration_s", prop("number", "Animation loop seconds, 1-120 (default 12)")),
                         ("theme", prop("string", "\"night\" (default), \"paper\" or \"dawn\"")),
                         ("units", prop("string", "\"metric\" (default: km, /km pace, m) or \"imperial\" (mi, /mi pace, ft) poster display units")),
+                        ("lang", prop("string", "\"zh\" or \"en\" (default \"en\"): poster label + error language / 海报标签与错误信息语言")),
                     ]),
                 ),
                 (
@@ -108,6 +110,11 @@ fn tool_error(message: &str) -> Value {
 }
 
 fn call_route_poster(arguments: &Value) -> Value {
+    let lang = arguments
+        .get("lang")
+        .and_then(Value::as_str)
+        .and_then(Lang::parse)
+        .unwrap_or(Lang::En);
     match call_route_poster_inner(arguments) {
         Ok(manifest) => obj(vec![
             (
@@ -120,7 +127,7 @@ fn call_route_poster(arguments: &Value) -> Value {
             ("structuredContent", manifest),
             ("isError", Value::Bool(false)),
         ]),
-        Err(e) => tool_error(&e.to_string()),
+        Err(e) => tool_error(&localize(lang, &e.0)),
     }
 }
 
@@ -129,7 +136,7 @@ fn call_route_poster_inner(arguments: &Value) -> Result<Value> {
         Value::Obj(pairs) => pairs,
         _ => return Err(Error::new("route_poster arguments must be an object")),
     };
-    const KNOWN: [&str; 8] = [
+    const KNOWN: [&str; 9] = [
         "input_path",
         "output_path",
         "static_path",
@@ -138,6 +145,7 @@ fn call_route_poster_inner(arguments: &Value) -> Result<Value> {
         "duration_s",
         "theme",
         "units",
+        "lang",
     ];
     for (key, _) in pairs {
         if !KNOWN.contains(&key.as_str()) {
@@ -182,6 +190,12 @@ fn call_route_poster_inner(arguments: &Value) -> Result<Value> {
         },
         trim_m: get_number("trim_m")?.unwrap_or(defaults.trim_m),
         duration_s: get_number("duration_s")?.unwrap_or(defaults.duration_s),
+        lang: match get_string("lang")? {
+            Some(lang) => {
+                Lang::parse(&lang).ok_or_else(|| Error::new("lang must be 'zh' or 'en'"))?
+            }
+            None => defaults.lang,
+        },
     };
     let generated = generate_files(&input, &output, &static_output, &opts)?;
     Ok(generated.manifest)

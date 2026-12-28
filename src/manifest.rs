@@ -85,6 +85,7 @@ pub fn build(
                 ("height", num(1920.0)),
                 ("theme", Value::Str(opts.theme.name().to_string())),
                 ("units", Value::Str(opts.units.name().to_string())),
+                ("lang", Value::Str(opts.lang.name().to_string())),
                 ("duration_s", num(round3(opts.duration_s))),
                 ("animated_path", Value::Str(animated_path.to_string())),
                 ("static_path", Value::Str(static_path.to_string())),

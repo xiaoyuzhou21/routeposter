@@ -4,6 +4,19 @@ All notable changes to routeposter are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-12-28
+
+- 中文界面补齐：`--lang zh|en`（任意位置，含 `--help` 旁）显式优先，
+  未指定跟随 locale（`LC_ALL` > `LC_MESSAGES` > `LANG`，含 `zh` 用中文）；
+  help/主题列表/文字摘要/错误信息/海报标签全中文，JSON 摘要字段名与
+  警告代码保持英文（新增 `render.lang`）；MCP `route_poster` 新增可选
+  `lang` 参数。演示页中文默认 + English 切换；README 中文首屏
+  （英文版移至 `README.en.md`）；Release 说明双语中文在前。
+  / Chinese interface: `--lang zh|en` (any position) wins over locale
+  (`LC_ALL` > `LC_MESSAGES` > `LANG`); help/themes/summary/errors/poster
+  labels localized, JSON keys unchanged; MCP `lang` argument; demo page
+  gains an English toggle; Chinese-first README and release notes.
+
 ## [0.1.3] - 2026-12-28
 
 - 补齐 crates.io 元数据（`readme`、`repository`、`keywords`、`categories`）/ Added crates.io metadata (`readme`, `repository`, `keywords`, `categories`).

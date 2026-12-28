@@ -4,6 +4,7 @@
 //! external references, system font stack only. The contour shapes are
 //! decoration and are labelled as such; they are not terrain.
 
+use crate::i18n::Lang;
 use crate::process::{project, Processed, RenderPoint};
 use crate::{Error, Result};
 
@@ -31,10 +32,16 @@ impl Theme {
         }
     }
     pub fn description(&self) -> &'static str {
-        match self {
-            Theme::Night => "deep navy background, amber route, mint accents",
-            Theme::Paper => "warm paper background, vermilion route, teal accents",
-            Theme::Dawn => "plum sunrise background, coral route, gold accents",
+        self.description_lang(Lang::En)
+    }
+    pub fn description_lang(&self, lang: Lang) -> &'static str {
+        match (self, lang) {
+            (Theme::Night, Lang::En) => "deep navy background, amber route, mint accents",
+            (Theme::Paper, Lang::En) => "warm paper background, vermilion route, teal accents",
+            (Theme::Dawn, Lang::En) => "plum sunrise background, coral route, gold accents",
+            (Theme::Night, Lang::Zh) => "深海军蓝背景、琥珀色路线、薄荷绿点缀",
+            (Theme::Paper, Lang::Zh) => "暖纸面背景、朱红路线、青绿点缀",
+            (Theme::Dawn, Lang::Zh) => "李子色晨光背景、珊瑚色路线、金色点缀",
         }
     }
 }
@@ -350,7 +357,9 @@ pub fn render_svg(
     units: Units,
     duration_s: f64,
     animated: bool,
+    lang: Lang,
 ) -> String {
+    let zh = lang.is_zh();
     let pal = palette(theme);
     let stats = &processed.stats;
     let (view, proj) = make_view(&processed.simplified);
@@ -367,24 +376,39 @@ pub fn render_svg(
     // The poster must only claim a privacy trim that actually
     // happened: with --trim-m 0 the full route (true start/finish
     // included) is drawn, and both the subtitle and the <desc> say so.
-    let (desc, subtitle) = if processed.trim_m > 0.0 {
-        (
+    let (desc, subtitle) = match (processed.trim_m > 0.0, zh) {
+        (true, false) => (
             "Route poster. Start and finish are privacy-trimmed. Contour shapes are decorative, not terrain.",
             if processed.closed_loop {
                 "LOOP ROUTE · PRIVACY-TRIMMED START/FINISH"
             } else {
                 "PRIVACY-TRIMMED START/FINISH"
             },
-        )
-    } else {
-        (
+        ),
+        (false, false) => (
             "Route poster. Full route shown; no privacy trim applied. Contour shapes are decorative, not terrain.",
             if processed.closed_loop {
                 "LOOP · FULL ROUTE·NO PRIVACY TRIM"
             } else {
                 "FULL ROUTE·NO PRIVACY TRIM"
             },
-        )
+        ),
+        (true, true) => (
+            "路线海报。起点与终点已做隐私裁切。等高线形状为装饰，非真实地形。",
+            if processed.closed_loop {
+                "环线 · 起终点已隐私裁切"
+            } else {
+                "起终点已隐私裁切"
+            },
+        ),
+        (false, true) => (
+            "路线海报。显示完整路线，未做隐私裁切。等高线形状为装饰，非真实地形。",
+            if processed.closed_loop {
+                "环线 · 完整路线·未隐私裁切"
+            } else {
+                "完整路线·未隐私裁切"
+            },
+        ),
     };
 
     let mut svg = String::with_capacity(64 * 1024);
@@ -414,8 +438,9 @@ pub fn render_svg(
 
     // Header.
     svg.push_str(&format!(
-        "<text x=\"80\" y=\"128\" font-size=\"30\" letter-spacing=\"6\" fill=\"{}\">ROUTE POSTER</text>\n",
-        pal.muted
+        "<text x=\"80\" y=\"128\" font-size=\"30\" letter-spacing=\"6\" fill=\"{}\">{}</text>\n",
+        pal.muted,
+        if zh { "路线海报" } else { "ROUTE POSTER" }
     ));
     svg.push_str(&format!(
         "<text x=\"80\" y=\"{}\" font-size=\"{title_size}\" font-weight=\"700\" fill=\"{}\">{}</text>\n",
@@ -524,12 +549,14 @@ pub fn render_svg(
         let (slx, s_anchor) = label_pos(sx, 82.0);
         let (flx, f_anchor) = label_pos(fx, 90.0);
         svg.push_str(&format!(
-            "<circle cx=\"{}\" cy=\"{}\" r=\"14\" fill=\"{}\" stroke=\"{}\" stroke-width=\"5\"/><text x=\"{}\" y=\"{}\" font-size=\"22\" font-weight=\"700\" text-anchor=\"{s_anchor}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"4\" paint-order=\"stroke\">START</text>",
-            f1(sx), f1(sy), pal.start, pal.bg_bottom, f1(slx), f1(sy - 16.0), pal.text, pal.bg_bottom
+            "<circle cx=\"{}\" cy=\"{}\" r=\"14\" fill=\"{}\" stroke=\"{}\" stroke-width=\"5\"/><text x=\"{}\" y=\"{}\" font-size=\"22\" font-weight=\"700\" text-anchor=\"{s_anchor}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"4\" paint-order=\"stroke\">{}</text>",
+            f1(sx), f1(sy), pal.start, pal.bg_bottom, f1(slx), f1(sy - 16.0), pal.text, pal.bg_bottom,
+            if zh { "起点" } else { "START" }
         ));
         svg.push_str(&format!(
-            "<circle cx=\"{}\" cy=\"{}\" r=\"14\" fill=\"{}\" stroke=\"{}\" stroke-width=\"5\"/><text x=\"{}\" y=\"{}\" font-size=\"22\" font-weight=\"700\" text-anchor=\"{f_anchor}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"4\" paint-order=\"stroke\">FINISH</text>",
-            f1(fx), f1(fy), pal.finish, pal.bg_bottom, f1(flx), f1(fy + 34.0), pal.text, pal.bg_bottom
+            "<circle cx=\"{}\" cy=\"{}\" r=\"14\" fill=\"{}\" stroke=\"{}\" stroke-width=\"5\"/><text x=\"{}\" y=\"{}\" font-size=\"22\" font-weight=\"700\" text-anchor=\"{f_anchor}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"4\" paint-order=\"stroke\">{}</text>",
+            f1(fx), f1(fy), pal.finish, pal.bg_bottom, f1(flx), f1(fy + 34.0), pal.text, pal.bg_bottom,
+            if zh { "终点" } else { "FINISH" }
         ));
     }
 
@@ -615,7 +642,7 @@ pub fn render_svg(
 
     // Elevation profile.
     svg.push_str(&elevation_profile(
-        processed, &pal, units, duration_s, animated, draw_frac,
+        processed, &pal, units, duration_s, animated, draw_frac, lang,
     ));
 
     // Data cards (full-track statistics).
@@ -631,9 +658,13 @@ pub fn render_svg(
         Units::Imperial => p * (M_PER_MILE / 1000.0),
     });
     let cards: [(&str, String, &str); 4] = [
-        ("DISTANCE", distance_value, units.distance_label()),
         (
-            "PACE",
+            if zh { "距离" } else { "DISTANCE" },
+            distance_value,
+            units.distance_label(),
+        ),
+        (
+            if zh { "配速" } else { "PACE" },
             pace_display.map_or("—".to_string(), fmt_pace),
             match units {
                 Units::Metric => "/km",
@@ -641,7 +672,7 @@ pub fn render_svg(
             },
         ),
         (
-            "ELEV GAIN",
+            if zh { "累计爬升" } else { "ELEV GAIN" },
             stats.elevation_gain_m.map_or("—".to_string(), |g| {
                 format!("{}", units.elevation(g).round() as i64)
             }),
@@ -650,7 +681,7 @@ pub fn render_svg(
         (
             // Unknown moving time is "--", never the total duration
             // dressed up as moving time.
-            "MOVING TIME",
+            if zh { "移动时间" } else { "MOVING TIME" },
             stats
                 .moving_duration_s
                 .map_or("--".to_string(), fmt_duration),
@@ -681,8 +712,13 @@ pub fn render_svg(
     }
 
     svg.push_str(&format!(
-        "<text x=\"80\" y=\"1884\" font-size=\"23\" fill=\"{}\">Offline poster · contours are decorative, not terrain · routeposter</text>\n</g>\n</svg>\n",
-        pal.muted
+        "<text x=\"80\" y=\"1884\" font-size=\"23\" fill=\"{}\">{}</text>\n</g>\n</svg>\n",
+        pal.muted,
+        if zh {
+            "离线海报 · 等高线为装饰，非真实地形 · routeposter"
+        } else {
+            "Offline poster · contours are decorative, not terrain · routeposter"
+        }
     ));
     svg
 }
@@ -727,7 +763,9 @@ fn elevation_profile(
     duration_s: f64,
     animated: bool,
     draw_frac: f64,
+    lang: Lang,
 ) -> String {
+    let zh = lang.is_zh();
     let (x0, y0, x1, y1) = (80.0, 1210.0, 1000.0, 1484.0);
     // Plot top sits well below the header row so the peak label above
     // the profile never collides with the ELEVATION title.
@@ -738,10 +776,11 @@ fn elevation_profile(
         f1(x0), f1(y0), f1(x1 - x0), f1(y1 - y0), pal.card
     ));
     out.push_str(&format!(
-        "<text x=\"{}\" y=\"{}\" font-size=\"24\" letter-spacing=\"3\" fill=\"{}\">ELEVATION</text>",
+        "<text x=\"{}\" y=\"{}\" font-size=\"24\" letter-spacing=\"3\" fill=\"{}\">{}</text>",
         f1(x0 + 36.0),
         f1(y0 + 46.0),
-        pal.muted
+        pal.muted,
+        if zh { "海拔剖面" } else { "ELEVATION" }
     ));
     // Distance badges count from the trimmed START, while the DISTANCE
     // card is the full track; state the shown (trimmed) length so the
@@ -753,9 +792,11 @@ fn elevation_profile(
         } else {
             format!("{shown_units:.2}")
         };
-        let shown_label = match units {
-            Units::Metric => "KM SHOWN",
-            Units::Imperial => "MI SHOWN",
+        let shown_label = match (units, zh) {
+            (Units::Metric, false) => "KM SHOWN",
+            (Units::Imperial, false) => "MI SHOWN",
+            (Units::Metric, true) => "公里（图中）",
+            (Units::Imperial, true) => "英里（图中）",
         };
         out.push_str(&format!(
             "<text x=\"{}\" y=\"{}\" font-size=\"23\" letter-spacing=\"2\" text-anchor=\"end\" fill=\"{}\">{shown} {shown_label}</text>",
@@ -767,9 +808,10 @@ fn elevation_profile(
     let has_ele = processed.trimmed.iter().any(|p| p.ele.is_some());
     if !has_ele || processed.trimmed_distance_m <= 0.0 {
         out.push_str(&format!(
-            "<line x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" stroke=\"{}\" stroke-width=\"3\" stroke-dasharray=\"10 10\"/><text x=\"540\" y=\"{}\" font-size=\"28\" text-anchor=\"middle\" fill=\"{}\">Elevation unavailable</text>",
+            "<line x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" stroke=\"{}\" stroke-width=\"3\" stroke-dasharray=\"10 10\"/><text x=\"540\" y=\"{}\" font-size=\"28\" text-anchor=\"middle\" fill=\"{}\">{}</text>",
             f1(px0), f1((py0 + py1) / 2.0), f1(px1), f1((py0 + py1) / 2.0), pal.muted,
-            f1((py0 + py1) / 2.0 - 22.0), pal.muted
+            f1((py0 + py1) / 2.0 - 22.0), pal.muted,
+            if zh { "海拔数据不可用" } else { "Elevation unavailable" }
         ));
         return out;
     }

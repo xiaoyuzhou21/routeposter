@@ -99,16 +99,24 @@
   .steps b{color:var(--text)}
   footer{margin-top:30px;text-align:center;color:var(--muted);font-size:13px}
   footer .repo{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text)}
+  .langbar{display:flex;justify-content:center;gap:8px;margin-top:14px}
+  .langbar button{appearance:none;border:1px solid var(--border);background:var(--panel2);color:var(--muted);
+    padding:8px 18px;border-radius:999px;font-size:14px;cursor:pointer;font-family:inherit;min-height:40px}
+  .langbar button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#241703;font-weight:700}
   @media (prefers-reduced-motion:reduce){.poster{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <span class="badge">离线演示 · 单文件</span>
+    <span class="badge" data-zh="离线演示 · 单文件" data-en="Offline demo · single file">离线演示 · 单文件</span>
     <h1>route<span class="accent">poster</span></h1>
-    <p class="sub">把一条 GPX 轨迹，做成一张竖屏海报：路线描边、海拔剖面、数据卡，一眼看完这趟旅程。</p>
-    <p class="notice">本页为 JS 近似预览，样本为合成轨迹（非真实 GPX）；正式产物请以 CLI 生成结果为准。</p>
+    <p class="sub" data-zh="把一条 GPX 轨迹，做成一张竖屏海报：路线描边、海拔剖面、数据卡，一眼看完这趟旅程。" data-en="Turn a GPX track into a vertical poster: route stroke, elevation profile and data cards — the whole trip at a glance.">把一条 GPX 轨迹，做成一张竖屏海报：路线描边、海拔剖面、数据卡，一眼看完这趟旅程。</p>
+    <p class="notice" data-zh="本页为 JS 近似预览，样本为合成轨迹（非真实 GPX）；正式产物请以 CLI 生成结果为准。" data-en="This page is a JS approximation preview with a synthetic track (not a real GPX); the CLI output is the real artifact.">本页为 JS 近似预览，样本为合成轨迹（非真实 GPX）；正式产物请以 CLI 生成结果为准。</p>
+    <div class="langbar" role="group" aria-label="语言 / Language">
+      <button type="button" id="langZh" aria-pressed="true">中文</button>
+      <button type="button" id="langEn" aria-pressed="false">English</button>
+    </div>
   </header>
 
   <main class="layout">
@@ -116,98 +124,98 @@
       <div class="poster night" id="poster">
         <canvas id="posterCanvas" aria-label="合成轨迹路线与海拔剖面动画预览"></canvas>
         <div class="poster-head">
-          <div class="poster-kicker">ROUTE POSTER</div>
+          <div class="poster-kicker" data-zh="路线海报" data-en="ROUTE POSTER">路线海报</div>
           <div class="poster-title" id="posterTitle">云端山脊线</div>
           <div class="poster-meta" id="posterMeta">合成轨迹 · 演示样本</div>
         </div>
-        <div class="poster-foot">SYNTHETIC TRACK · JS PREVIEW</div>
+        <div class="poster-foot" data-zh="合成轨迹 · JS 预览" data-en="SYNTHETIC TRACK · JS PREVIEW">合成轨迹 · JS 预览</div>
         <div class="poster-cards">
-          <div class="card"><div class="v"><span id="statDistance">–</span> <small id="statDistanceUnit">km</small></div><div class="k">距离</div></div>
-          <div class="card"><div class="v"><span id="statAscent">–</span> <small id="statAscentUnit">m</small></div><div class="k">累计爬升</div></div>
-          <div class="card"><div class="v"><span id="statTime">–</span></div><div class="k">预计用时</div></div>
+          <div class="card"><div class="v"><span id="statDistance">–</span> <small id="statDistanceUnit">km</small></div><div class="k" data-zh="距离" data-en="DISTANCE">距离</div></div>
+          <div class="card"><div class="v"><span id="statAscent">–</span> <small id="statAscentUnit">m</small></div><div class="k" data-zh="累计爬升" data-en="ELEV GAIN">累计爬升</div></div>
+          <div class="card"><div class="v"><span id="statTime">–</span></div><div class="k" data-zh="预计用时" data-en="EST. TIME">预计用时</div></div>
         </div>
       </div>
-      <p class="caption">竖屏 9:16 预览 · 路线描边与海拔剖面同步动画</p>
+      <p class="caption" data-zh="竖屏 9:16 预览 · 路线描边与海拔剖面同步动画" data-en="Vertical 9:16 preview · route stroke and elevation profile animate together">竖屏 9:16 预览 · 路线描边与海拔剖面同步动画</p>
     </section>
 
     <section aria-label="控制与命令">
       <div class="panel">
-        <h2><span class="dot">●</span> 主题与参数</h2>
+        <h2><span class="dot">●</span> <span data-zh="主题与参数" data-en="Theme &amp; parameters">主题与参数</span></h2>
         <div class="seg" role="group" aria-label="海报主题">
-          <button type="button" id="themeNight" aria-pressed="true">🌙 夜幕 night</button>
-          <button type="button" id="themePaper" aria-pressed="false">📄 纸面 paper</button>
-          <button type="button" id="themeDawn" aria-pressed="false">🌅 晨光 dawn</button>
+          <button type="button" id="themeNight" aria-pressed="true" data-zh="🌙 夜幕 night" data-en="🌙 Night">🌙 夜幕 night</button>
+          <button type="button" id="themePaper" aria-pressed="false" data-zh="📄 纸面 paper" data-en="📄 Paper">📄 纸面 paper</button>
+          <button type="button" id="themeDawn" aria-pressed="false" data-zh="🌅 晨光 dawn" data-en="🌅 Dawn">🌅 晨光 dawn</button>
         </div>
         <div class="seg" role="group" aria-label="显示单位" style="margin-top:10px">
-          <button type="button" id="unitsMetric" aria-pressed="true">公制 metric</button>
-          <button type="button" id="unitsImperial" aria-pressed="false">英制 imperial</button>
+          <button type="button" id="unitsMetric" aria-pressed="true" data-zh="公制 metric" data-en="Metric">公制 metric</button>
+          <button type="button" id="unitsImperial" aria-pressed="false" data-zh="英制 imperial" data-en="Imperial">英制 imperial</button>
         </div>
         <div class="field">
-          <label for="seedRange">轨迹种子 <output id="seedOut" for="seedRange">7</output></label>
+          <label for="seedRange"><span data-zh="轨迹种子" data-en="Track seed">轨迹种子</span> <output id="seedOut" for="seedRange">7</output></label>
           <input type="range" id="seedRange" min="1" max="99" step="1" value="7">
         </div>
         <div class="field">
-          <label for="distRange">目标距离 <output id="distOut" for="distRange">42 km</output></label>
+          <label for="distRange"><span data-zh="目标距离" data-en="Target distance">目标距离</span> <output id="distOut" for="distRange">42 km</output></label>
           <input type="range" id="distRange" min="5" max="100" step="1" value="42">
         </div>
-        <button type="button" class="btn" id="replayBtn">↻ 重播描边动画</button>
-        <p class="hint">拖动滑杆即时重绘：种子决定路线形状与海拔起伏，距离决定数据卡与爬升量级。</p>
+        <button type="button" class="btn" id="replayBtn" data-zh="↻ 重播描边动画" data-en="↻ Replay stroke animation">↻ 重播描边动画</button>
+        <p class="hint" data-zh="拖动滑杆即时重绘：种子决定路线形状与海拔起伏，距离决定数据卡与爬升量级。" data-en="Drag the sliders to redraw instantly: the seed shapes the route and elevation, the distance drives the data cards and ascent scale.">拖动滑杆即时重绘：种子决定路线形状与海拔起伏，距离决定数据卡与爬升量级。</p>
       </div>
 
       <div class="panel">
-        <h2><span class="dot">●</span> 用 CLI 生成正式海报</h2>
+        <h2><span class="dot">●</span> <span data-zh="用 CLI 生成正式海报" data-en="Generate the real poster with the CLI">用 CLI 生成正式海报</span></h2>
         <div class="cmd">
-          <div class="cmd-label">1 · 查看用法</div>
+          <div class="cmd-label" data-zh="1 · 查看用法（中文界面）" data-en="1 · Show usage (Chinese interface)">1 · 查看用法（中文界面）</div>
           <div class="cmd-row">
-            <code id="cmdHelp">routeposter --help</code>
-            <button type="button" class="copy" data-copy="cmdHelp">复制</button>
+            <code id="cmdHelp">routeposter --lang zh --help</code>
+            <button type="button" class="copy" data-zh="复制" data-en="Copy" data-copy="cmdHelp">复制</button>
           </div>
         </div>
         <div class="cmd">
-          <div class="cmd-label">2 · 夜幕主题渲染</div>
+          <div class="cmd-label" data-zh="2 · 夜幕主题渲染" data-en="2 · Night theme">2 · 夜幕主题渲染</div>
           <div class="cmd-row">
             <code id="cmdNight">routeposter track.gpx --theme night</code>
-            <button type="button" class="copy" data-copy="cmdNight">复制</button>
+            <button type="button" class="copy" data-zh="复制" data-en="Copy" data-copy="cmdNight">复制</button>
           </div>
         </div>
         <div class="cmd">
-          <div class="cmd-label">3 · 纸面主题渲染</div>
+          <div class="cmd-label" data-zh="3 · 纸面主题渲染" data-en="3 · Paper theme">3 · 纸面主题渲染</div>
           <div class="cmd-row">
             <code id="cmdPaper">routeposter track.gpx --theme paper</code>
-            <button type="button" class="copy" data-copy="cmdPaper">复制</button>
+            <button type="button" class="copy" data-zh="复制" data-en="Copy" data-copy="cmdPaper">复制</button>
           </div>
         </div>
         <div class="cmd">
-          <div class="cmd-label">4 · 晨光主题渲染</div>
+          <div class="cmd-label" data-zh="4 · 晨光主题渲染" data-en="4 · Dawn theme">4 · 晨光主题渲染</div>
           <div class="cmd-row">
             <code id="cmdDawn">routeposter track.gpx --theme dawn</code>
-            <button type="button" class="copy" data-copy="cmdDawn">复制</button>
+            <button type="button" class="copy" data-zh="复制" data-en="Copy" data-copy="cmdDawn">复制</button>
           </div>
         </div>
         <div class="cmd">
-          <div class="cmd-label">5 · 英制单位渲染（mi / ft）</div>
+          <div class="cmd-label" data-zh="5 · 英制单位渲染（mi / ft）" data-en="5 · Imperial units (mi / ft)">5 · 英制单位渲染（mi / ft）</div>
           <div class="cmd-row">
             <code id="cmdUnits">routeposter track.gpx --units imperial</code>
-            <button type="button" class="copy" data-copy="cmdUnits">复制</button>
+            <button type="button" class="copy" data-zh="复制" data-en="Copy" data-copy="cmdUnits">复制</button>
           </div>
         </div>
-        <p class="hint">把 <b>track.gpx</b> 换成你自己的 GPX 文件路径即可；命令为固定示例文本，不含任何用户输入拼接。</p>
+        <p class="hint" data-zh="把 track.gpx 换成你自己的 GPX 文件路径即可；命令为固定示例文本，不含任何用户输入拼接。" data-en="Replace track.gpx with your own GPX path; commands are fixed example text, never built from user input.">把 <b>track.gpx</b> 换成你自己的 GPX 文件路径即可；命令为固定示例文本，不含任何用户输入拼接。</p>
       </div>
 
       <div class="panel">
-        <h2><span class="dot">●</span> 它是怎么工作的</h2>
+        <h2><span class="dot">●</span> <span data-zh="它是怎么工作的" data-en="How it works">它是怎么工作的</span></h2>
         <ol class="steps">
-          <li><b>读轨迹</b>：解析 GPX 的经纬度与海拔点列。</li>
-          <li><b>投影排版</b>：把路线等比放进竖屏画布，留出标题与数据卡位置。</li>
-          <li><b>画剖面</b>：按累计距离展开海拔曲线，与路线同色系呼应。</li>
-          <li><b>出图</b>：导出可直接分享的竖屏 SVG 海报（动画版与静态版）。</li>
+          <li data-zh="读轨迹：解析 GPX 的经纬度与海拔点列。" data-en="Read the track: parse GPX latitude/longitude/elevation points."><b>读轨迹</b>：解析 GPX 的经纬度与海拔点列。</li>
+          <li data-zh="投影排版：把路线等比放进竖屏画布，留出标题与数据卡位置。" data-en="Project &amp; lay out: fit the route into the vertical canvas, leaving room for the title and data cards."><b>投影排版</b>：把路线等比放进竖屏画布，留出标题与数据卡位置。</li>
+          <li data-zh="画剖面：按累计距离展开海拔曲线，与路线同色系呼应。" data-en="Draw the profile: unfold elevation over cumulative distance, in the route colour family."><b>画剖面</b>：按累计距离展开海拔曲线，与路线同色系呼应。</li>
+          <li data-zh="出图：导出可直接分享的竖屏 SVG 海报（动画版与静态版）。" data-en="Export: a shareable vertical SVG poster (animated + static)."><b>出图</b>：导出可直接分享的竖屏 SVG 海报（动画版与静态版）。</li>
         </ol>
       </div>
     </section>
   </main>
 
   <footer>
-    <div>routeposter · GPX 竖屏海报</div>
+    <div data-zh="routeposter · GPX 竖屏海报" data-en="routeposter · GPX vertical route poster">routeposter · GPX 竖屏海报</div>
     <div class="repo">github.com/xiaoyuzhou21/routeposter</div>
   </footer>
 </div>
@@ -216,6 +224,8 @@
 "use strict";
 (function () {
   var TITLES = ["云端山脊线", "雾岭环线", "河谷晨跑", "星夜穿越", "林海纵走", "海岸长线", "雪线之上", "峡谷回环"];
+  var TITLES_EN = ["Cloud Ridge Line", "Mist Ridge Loop", "River Valley Dawn Run", "Starry Night Crossing", "Forest Sea Traverse", "Coastal Long Line", "Above the Snowline", "Canyon Loop"];
+  var THEME_NAMES = { zh: { night: "夜幕", paper: "纸面", dawn: "晨光" }, en: { night: "Night", paper: "Paper", dawn: "Dawn" } };
   var THEMES = {
     night: { route: "#ffb454", routeSoft: "rgba(255,180,84,0.22)", elev: "#5eead4",
              elevFill: "rgba(94,234,212,0.20)", grid: "rgba(255,255,255,0.08)",
@@ -241,7 +251,7 @@
   var unitsMetricBtn = document.getElementById("unitsMetric");
   var unitsImperialBtn = document.getElementById("unitsImperial");
 
-  var state = { theme: "night", units: "metric", seed: 7, distanceKm: 42, track: null, animStart: 0, raf: 0 };
+  var state = { theme: "night", units: "metric", lang: "zh", seed: 7, distanceKm: 42, track: null, animStart: 0, raf: 0 };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function mulberry32(a) {
@@ -379,11 +389,12 @@
     ctx.strokeStyle = th.elev; ctx.lineWidth = W * 0.005; ctx.lineJoin = "round"; ctx.stroke();
     ctx.fillStyle = th.label;
     ctx.font = "600 " + Math.round(W * 0.026) + "px system-ui, sans-serif";
-    ctx.fillText("海拔剖面", eLeft, eTop - H * 0.012);
+    ctx.fillText(state.lang === "zh" ? "海拔剖面" : "ELEVATION", eLeft, eTop - H * 0.012);
     var peakM = 600 + maxE * state.distanceKm * 22;
+    var peakWord = state.lang === "zh" ? "最高 ≈ " : "Peak ≈ ";
     var peakLabel = state.units === "imperial"
-      ? "最高 ≈ " + Math.round(peakM / 0.3048).toLocaleString("zh-CN") + " ft"
-      : "最高 ≈ " + Math.round(peakM) + " m";
+      ? peakWord + Math.round(peakM / 0.3048).toLocaleString("en-US") + " ft"
+      : peakWord + Math.round(peakM) + " m";
     ctx.textAlign = "right";
     ctx.fillText(peakLabel, eRight, eTop - H * 0.012);
     ctx.textAlign = "left";
@@ -406,15 +417,17 @@
   function refresh(animateIt) {
     state.track = genTrack(state.seed);
     var st = stats(state.track, state.distanceKm);
-    document.getElementById("posterTitle").textContent = TITLES[state.seed % TITLES.length];
-    document.getElementById("posterMeta").textContent =
-      "合成轨迹 · 种子 " + state.seed + " · " + (state.theme === "night" ? "夜幕" : state.theme === "paper" ? "纸面" : "晨光") + "主题";
+    document.getElementById("posterTitle").textContent =
+      (state.lang === "zh" ? TITLES : TITLES_EN)[state.seed % TITLES.length];
+    document.getElementById("posterMeta").textContent = state.lang === "zh"
+      ? "合成轨迹 · 种子 " + state.seed + " · " + THEME_NAMES.zh[state.theme] + "主题"
+      : "Synthetic track · seed " + state.seed + " · " + THEME_NAMES.en[state.theme] + " theme";
     var imperial = state.units === "imperial";
     document.getElementById("statDistance").textContent = imperial
       ? (state.distanceKm / 1.609344).toFixed(1) : String(state.distanceKm);
     document.getElementById("statDistanceUnit").textContent = imperial ? "mi" : "km";
     document.getElementById("statAscent").textContent = (imperial
-      ? Math.round(st.ascent / 0.3048) : st.ascent).toLocaleString("zh-CN");
+      ? Math.round(st.ascent / 0.3048) : st.ascent).toLocaleString(state.lang === "zh" ? "zh-CN" : "en-US");
     document.getElementById("statAscentUnit").textContent = imperial ? "ft" : "m";
     document.getElementById("statTime").textContent = st.time;
     seedOut.textContent = String(state.seed);
@@ -465,8 +478,8 @@
       if (!el) return;
       var text = el.textContent.trim();
       function done() {
-        btn.textContent = "已复制 ✓";
-        setTimeout(function () { btn.textContent = "复制"; }, 1600);
+        btn.textContent = state.lang === "zh" ? "已复制 ✓" : "Copied ✓";
+        setTimeout(function () { btn.textContent = state.lang === "zh" ? "复制" : "Copy"; }, 1600);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done, function () { fallback(); });
@@ -479,11 +492,28 @@
         document.body.appendChild(ta);
         ta.select();
         try { document.execCommand("copy"); done(); }
-        catch (err) { btn.textContent = "请长按复制"; }
+        catch (err) { btn.textContent = state.lang === "zh" ? "请长按复制" : "Long-press to copy"; }
         document.body.removeChild(ta);
       }
     });
   });
+
+  function setLang(lang) {
+    state.lang = lang;
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.title = lang === "zh"
+      ? "routeposter · GPX 竖屏海报演示"
+      : "routeposter · GPX vertical poster demo";
+    document.getElementById("langZh").setAttribute("aria-pressed", lang === "zh" ? "true" : "false");
+    document.getElementById("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+    var nodes = document.querySelectorAll("[data-zh][data-en]");
+    Array.prototype.forEach.call(nodes, function (el) {
+      el.textContent = el.getAttribute(lang === "zh" ? "data-zh" : "data-en");
+    });
+    refresh(false);
+  }
+  document.getElementById("langZh").addEventListener("click", function () { setLang("zh"); });
+  document.getElementById("langEn").addEventListener("click", function () { setLang("en"); });
 
   refresh(true);
 })();

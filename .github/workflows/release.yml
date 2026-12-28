@@ -130,6 +130,7 @@ jobs:
           "$bin" --version
           test "$("$bin" --version)" = "routeposter ${TAG#v}"
           "$bin" --help > /dev/null
+          "$bin" --lang zh --help | grep -q '用法' 
           test -s examples/sample-run.gpx
           mkdir -p smoke
           cp examples/sample-run.gpx smoke/sample-run.gpx
@@ -149,7 +150,7 @@ jobs:
           stage="routeposter-$TAG-$LABEL"
           mkdir -p dist "$stage"
           cp "target/$TARGET/release/$BIN" "$stage/"
-          for f in LICENSE README.md README.zh-CN.md; do
+          for f in LICENSE README.md README.zh-CN.md README.en.md; do
             [ -f "$f" ] && cp "$f" "$stage/" || true
           done
           ls -la "$stage"
@@ -251,7 +252,33 @@ jobs:
           )
 
           {
-            echo "## Downloads"
+            echo "## 下载"
+            echo
+            echo "中文界面：\`routeposter --lang zh --help\`（默认跟随 locale，含 zh 用中文）；演示页 \`routeposter-demo.html\` 中文默认、可切换 English。详见 README 与 CHANGELOG。"
+            echo
+            echo "| 平台 | 资产文件 |"
+            echo "| --- | --- |"
+            echo "| Linux x86_64 | \`routeposter-$TAG-linux-x86_64.tar.gz\` |"
+            echo "| Linux arm64 | \`routeposter-$TAG-linux-arm64.tar.gz\` |"
+            echo "| macOS arm64（Apple Silicon） | \`routeposter-$TAG-macos-arm64.tar.gz\` |"
+            echo "| macOS x86_64（Intel） | \`routeposter-$TAG-macos-x86_64.tar.gz\` |"
+            echo "| Windows x86_64 | \`routeposter-$TAG-windows-x86_64.zip\`（内含 \`routeposter.exe\`） |"
+            if [ -s dist/routeposter-demo.html ]; then
+              echo "| 离线演示页 | \`routeposter-demo.html\` |"
+            fi
+            echo "| 校验和 | \`SHA256SUMS.txt\`（覆盖以上全部资产） |"
+            echo
+            echo "每个压缩包内含 \`routeposter\` 二进制（Windows 为 \`routeposter.exe\`）及 LICENSE/README。每个平台构建都在原生 runner 上跑了测试套件与冒烟检查（\`--version\` 与 tag 一致、\`--help\`、中文 help、\`examples/sample-run.gpx\` 生成非空动画海报与静态 SVG）后才打包。"
+            echo
+            echo "下载后在资产所在目录用 \`sha256sum -c SHA256SUMS.txt\`（macOS：\`shasum -a 256 -c SHA256SUMS.txt\`）校验。"
+            echo
+            echo "二进制未做代码签名：macOS 可能隔离下载文件（Gatekeeper 拦截时用 \`xattr -d com.apple.quarantine ./routeposter\` 清除），Windows SmartScreen 首次运行可能警告。"
+            echo
+            echo "---"
+            echo
+            echo "## Downloads (English)"
+            echo
+            echo "Chinese interface: \`routeposter --lang zh --help\` (locale-following by default); the demo page defaults to Chinese with an English toggle. See README.en.md and CHANGELOG.md."
             echo
             echo "| Platform | Asset |"
             echo "| --- | --- |"
@@ -265,7 +292,7 @@ jobs:
             fi
             echo "| Checksums | \`SHA256SUMS.txt\` (covers all assets above) |"
             echo
-            echo "Each archive contains the \`routeposter\` binary (\`routeposter.exe\` on Windows) plus LICENSE/README when present. Every platform build ran the test suite plus a smoke check (\`--version\` matches the tag, \`--help\`, \`examples/sample-run.gpx\` produces a non-empty animated poster SVG plus a non-empty static SVG) on a native runner for that platform before packaging."
+            echo "Each archive contains the \`routeposter\` binary (\`routeposter.exe\` on Windows) plus LICENSE/README when present. Every platform build ran the test suite plus a smoke check (\`--version\` matches the tag, \`--help\`, Chinese help, \`examples/sample-run.gpx\` produces a non-empty animated poster SVG plus a non-empty static SVG) on a native runner for that platform before packaging."
             echo
             echo "Verify downloads with \`sha256sum -c SHA256SUMS.txt\` (macOS: \`shasum -a 256 -c SHA256SUMS.txt\`) in the folder containing the downloaded assets."
             echo
@@ -282,11 +309,11 @@ jobs:
           if [ "$release_exists" -eq 1 ]; then
             gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${upload_files[@]}"
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
-              --title "routeposter $TAG" \
+              --title "routeposter $TAG · GPX 竖屏海报 / GPX route poster" \
               --notes-file release-notes.md
           else
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-              --title "routeposter $TAG" \
+              --title "routeposter $TAG · GPX 竖屏海报 / GPX route poster" \
               --notes-file release-notes.md \
               "${upload_files[@]}"
           fi

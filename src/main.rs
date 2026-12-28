@@ -6,7 +6,11 @@ fn main() {
         match arg.into_string() {
             Ok(s) => args.push(s),
             Err(_) => {
-                eprintln!("routeposter: error: arguments must be valid UTF-8");
+                if routeposter::i18n::Lang::from_env().is_zh() {
+                    eprintln!("routeposter: 错误：参数必须是有效的 UTF-8");
+                } else {
+                    eprintln!("routeposter: error: arguments must be valid UTF-8");
+                }
                 std::process::exit(2);
             }
         }
