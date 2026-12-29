@@ -3,7 +3,7 @@
 # routeposter
 
 > 🧭 **One entry point**: this tool is now collected under
-> [vetkit](https://github.com/xiaoyuzhou21/vetkit) (one binary + one MCP server +
+> [guardvet](https://github.com/xiaoyuzhou21/guardvet) (`guardvet make poster <file.gpx>`) (one binary + one MCP server +
 > one routing Skill, with the full tool index and install guide).
 > This repo stays and remains usable; maintenance is now a slower weekly pass —
 > bug fixes and real-world reports still welcome. Main line:
